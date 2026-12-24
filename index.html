@@ -497,10 +497,24 @@ function hop_mon(m, i) {
 var BUOC = ['Quán', 'Giờ chốt', 'Gửi mọi người'];
 function thanh_buoc(n) { return '<ol class="cac-buoc">' + BUOC.map(function (b, i) { return '<li' + (i === n ? ' aria-current="step"' : '') + '>' + (i + 1) + '. ' + b + '</li>'; }).join('') + '</ol>'; }
 /** Buoc 1: chon quan da luu, hoac dan link / menu cua quan moi. Dot dang mo chi bi chot khi xong buoc 2. */
+var kieu_quan = 'link';
+function tach_mon_tay(raw) {
+  var da = {}, kq = [];
+  String(raw || '').split(/[\r\n,;]+/).forEach(function (x) {
+    var t = x.replace(/^[-*•\d.)\s]+/, '').trim();
+    if (!t) return;
+    var k = khong_dau(t);
+    if (da[k]) return;
+    da[k] = 1;
+    kq.push({ ten: t, nhom: 'Món tự nhập' });
+  });
+  return kq;
+}
 function hop_quan() {
   if (!s.toi) return hop_ten(hop_quan);
   var d = dang_mo() && s.song.dot, phan = 0;
   if (d) s.song.don.forEach(function (x) { phan += x.so_luong; });
+  kieu_quan = 'link';
   mo_hop(thanh_buoc(0) + '<h2 id="hop-ten">Quán nào lọt mắt xanh hôm nay?</h2>' +
     (d ? '<p class="luu-y">Đợt ' + h(d.ten_quan) + ' do ' + h(d.nguoi_moi) + ' mời đang mở, có ' + phan + ' phần. Khi mở đợt mới, đợt này sẽ được chốt và vẫn lưu trong Sheet.</p>' : '') +
     (s.quan.length ? '<span class="nhan">Quán đã lưu</span><div class="ds-quan">' + s.quan.slice(-6).reverse().map(function (q) { 
@@ -508,8 +522,12 @@ function hop_quan() {
       return '<div class="quan-luu">' + (q.url ? '<a target="_blank" rel="noopener" href="' + h(q.url) + '">' + ta + '<span class="xem">Xem trang quán</span></a>' : '<div>' + ta + '</div>') +
         '<button class="nut" data-quan="' + h(q.id) + '" aria-label="Chọn ' + h(q.ten) + '">Chọn</button><button class="xoa" data-viec="xoa-quan" data-id="' + h(q.id) + '" aria-label="Xóa ' + h(q.ten) + '">Xóa</button></div>';
     }).join('') + '</div>' : '') +
-    '<label for="dan">' + (s.quan.length ? 'Hoặc dán quán mới' : 'Dán quán vào đây') + '</label><textarea id="dan" rows="3" placeholder="Dán link quán hoặc menu đã copy.&#10;Quán không có link thì ghi tên quán, mỗi dòng sau là một món."></textarea>' +
-    '<div class="quan-luu" id="quan-moi" hidden><div><b id="ten-hien"></b><input type="text" id="ten-quan" maxlength="120" aria-label="Tên quán" hidden><small id="xem-truoc"></small></div><button class="nut phu" data-viec="sua-ten">Sửa tên</button></div>' +
+    '<label>Thêm quán / đợt mới</label><div class="ds-tpl" id="kieu-quan"><button type="button" data-kieu="link" aria-pressed="true">🔗 Dán link quán</button><button type="button" data-kieu="tay" aria-pressed="false">✍️ Tự nhập món (không cần link)</button></div>' +
+    '<div id="khung-link"><label for="dan">Link ShopeeFood / GrabFood</label><textarea id="dan" rows="3" placeholder="Dán link quán hoặc menu đã copy."></textarea>' +
+    '<div class="quan-luu" id="quan-moi" hidden><div><b id="ten-hien"></b><input type="text" id="ten-quan" maxlength="120" aria-label="Tên quán" hidden><small id="xem-truoc"></small></div><button class="nut phu" data-viec="sua-ten">Sửa tên</button></div></div>' +
+    '<div id="khung-tay" hidden><label for="ten-quan-tay">Tên quán / Chủ đề đặt món</label><input type="text" id="ten-quan-tay" maxlength="120" placeholder="Vd: Ăn vặt chiều, Cô Ba chuối chiên…">' +
+    '<label for="ds-mon-tay">Danh sách món (mỗi dòng 1 món hoặc cách nhau bằng dấu phẩy)</label><textarea id="ds-mon-tay" rows="4" placeholder="Vd:&#10;Chuối chiên, Bánh tiêu, Khoai lang kén&#10;Bánh cam"></textarea>' +
+    '<p class="mo" id="xem-mon-tay" style="margin-top:6px;font-size:13.5px">Có thể để trống danh sách món để mọi người tự gõ.</p></div>' +
     '<p class="loi" id="loi" hidden></p><div class="chan"><button class="nut" data-viec="luu-quan" id="nut-quan">Tiếp tục với quán mới</button></div>');
   $('dan').oninput = function () {
     var m = doc_menu(this.value), cu = m.url && s.quan.filter(function (q) { return q.url === m.url; })[0];
@@ -518,6 +536,10 @@ function hop_quan() {
     $('xem-truoc').textContent = m.mon.length ? 'Nhận được ' + m.mon.length + ' món.' : cu && cu.so_mon ? 'Quán này đã lưu, có sẵn ' + cu.so_mon + ' món.' :
       m.url ? 'Đã nhận link. ' + (!la_app(m.url) ? 'Mọi người sẽ mở link xem menu rồi ghi tên món.' : 'Bấm Lấy menu để có món kèm ảnh.') : 'Chưa có link, mọi người sẽ tự ghi món.';
     $('nut-quan').textContent = la_app(m.url) && !m.mon.length && !(cu && cu.so_mon) ? 'Lấy menu' : 'Tiếp tục với quán mới';
+  };
+  $('ds-mon-tay').oninput = function () {
+    var ds = tach_mon_tay(this.value);
+    $('xem-mon-tay').textContent = ds.length ? 'Đã nhận ' + ds.length + ' món: ' + ds.slice(0, 6).map(function (x) { return x.ten; }).join(' · ') + (ds.length > 6 ? '…' : '') : 'Có thể để trống danh sách món để mọi người tự gõ.';
   };
 }
 function ta_quan(q) { return q.nguon + (q.so_mon ? ', ' + q.so_mon + ' món, menu ngày ' + String(q.cap_nhat).slice(0, 5) : ', mọi người tự ghi món'); }
@@ -744,11 +766,19 @@ var VIEC = {
   'xong-gui': function () { s.the = 'chon'; ve_than(); dong_hop(); },
   'sua-ten': function (b) { $('ten-hien').hidden = b.hidden = true; $('ten-quan').hidden = false; $('ten-quan').focus(); $('ten-quan').select(); },
   'luu-quan': function () {
-    var m = doc_menu($('dan').value);
-    if (m.hong) throw new Error('Menu dán vào bị thiếu. Hãy bấm Copy menu và dán lại.');
-    m.ten = $('ten-quan').value.trim(); m.nguon = nguon_cua(m.url);
-    if (!$('dan').value.trim()) throw new Error('Hãy dán link quán hoặc ghi tên quán.');
-    if (!m.ten) throw new Error('Tên quán đang để trống.');
+    var m;
+    if (kieu_quan === 'tay') {
+      var ten_tay = $('ten-quan-tay').value.trim();
+      var mon_tay = tach_mon_tay($('ds-mon-tay').value);
+      if (!ten_tay && !mon_tay.length) throw new Error('Hãy nhập tên quán hoặc ít nhất 1 món.');
+      m = { ten: ten_tay || 'Ăn vặt cùng nhau', url: '', nguon: 'Nhập tay', mon: mon_tay };
+    } else {
+      m = doc_menu($('dan').value);
+      if (m.hong) throw new Error('Menu dán vào bị thiếu. Hãy bấm Copy menu và dán lại.');
+      m.ten = $('ten-quan').value.trim(); m.nguon = nguon_cua(m.url);
+      if (!$('dan').value.trim()) throw new Error('Hãy dán link quán hoặc chọn mục Tự nhập món.');
+      if (!m.ten) throw new Error('Tên quán đang để trống.');
+    }
     return goi('apiLuuMenu', m).then(function (q) {
       s.quan = s.quan.filter(function (x) { return x.id !== q.id; }).concat(q); hop_mo_dot(q.id);
       if (la_app(q.url) && !q.so_mon) xin_menu(q);
@@ -838,6 +868,14 @@ document.addEventListener('click', function (e) {
   else if (t.quan) hop_mo_dot(t.quan);
   else if (t.mon) hop_mon({ mon: t.mon });
   else if (t.giong) hop_mon(JSON.parse(t.giong));
+  else if (t.kieu !== undefined) {
+    kieu_quan = t.kieu;
+    b.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.kieu === t.kieu); });
+    $('khung-link').hidden = t.kieu !== 'link';
+    $('khung-tay').hidden = t.kieu !== 'tay';
+    $('nut-quan').textContent = t.kieu === 'tay' ? 'Tiếp tục với danh sách món' : 'Tiếp tục với quán mới';
+    if (t.kieu === 'tay' && $('ten-quan-tay')) $('ten-quan-tay').focus();
+  }
   else if (t.lydo !== undefined) {
     if ($('ly-do-khong')) { $('ly-do-khong').value = t.lydo; $('ly-do-khong').focus(); }
   }
