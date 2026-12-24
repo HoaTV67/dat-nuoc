@@ -115,16 +115,30 @@ dialog::backdrop{background:rgba(10,30,25,.55)}
 .ds-tpl button{background:var(--la-nhat);color:var(--muc);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;border:1.5px solid transparent}
 .ds-tpl button[aria-pressed="true"]{background:var(--la);color:#fff}
 .tpl-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:600;margin-bottom:8px}
-.dau.tpl-sn0{background:linear-gradient(135deg,#6d28d9,#db2777)}
-.dau.tpl-sn1{background:linear-gradient(135deg,#be185d,#ea580c)}
-.dau.tpl-sn2{background:linear-gradient(135deg,#1d4ed8,#7c3aed)}
-.dau.tpl-gs0{background:linear-gradient(135deg,#991b1b,#14532d)}
-.dau.tpl-gs1{background:linear-gradient(135deg,#0f5132,#166534 60%,#b91c1c)}
-.dau.tpl-gs2{background:linear-gradient(135deg,#1e3a5f,#0f4f43)}
-.dau.tpl-tet0{background:linear-gradient(135deg,#b91c1c,#d97706)}
-.dau.tpl-tet1{background:linear-gradient(135deg,#991b1b,#dc2626 65%,#ca8a04)}
-.dau.tpl-khao0{background:linear-gradient(135deg,#c2410c,#eab308)}
-.dau.tpl-khao1{background:linear-gradient(135deg,#0369a1,#6d28d9)}
+.dau{position:relative;overflow:hidden}
+.dau .khung{position:relative;z-index:2}
+.tpl-bg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.tpl-den{position:absolute;top:0;left:0;right:0;height:22px;display:flex;justify-content:space-around;align-items:flex-start}
+.tpl-den i{display:block;width:10px;height:14px;border-radius:50% 50% 60% 60%;margin-top:4px;animation:nhay 1.6s ease-in-out infinite alternate;box-shadow:0 0 10px currentColor}
+.tpl-den i:nth-child(4n+1){color:#ff4d4f;background:#ff4d4f}
+.tpl-den i:nth-child(4n+2){color:#ffd666;background:#ffd666;animation-delay:.4s}
+.tpl-den i:nth-child(4n+3){color:#52c41a;background:#52c41a;animation-delay:.8s}
+.tpl-den i:nth-child(4n){color:#69c0ff;background:#69c0ff;animation-delay:1.2s}
+.tpl-roi{position:absolute;top:-24px;font-size:16px;opacity:.85;animation:roi 6s linear infinite}
+.tpl-hinh{position:absolute;right:88px;bottom:-4px;height:132px;opacity:.96;filter:drop-shadow(0 6px 14px rgba(0,0,0,.28))}
+@media(max-width:720px){.tpl-hinh{right:8px;height:86px;opacity:.42}}
+@keyframes roi{0%{transform:translateY(-10px) translateX(0) rotate(0deg);opacity:0}15%{opacity:.9}85%{opacity:.85}100%{transform:translateY(210px) translateX(22px) rotate(220deg);opacity:0}}
+@keyframes nhay{0%{opacity:.45;transform:scale(.9)}100%{opacity:1;transform:scale(1.12)}}
+.dau.tpl-sn0{background:linear-gradient(135deg,#6d28d9 0%,#db2777 60%,#f59e0b 100%)}
+.dau.tpl-sn1{background:linear-gradient(135deg,#be185d 0%,#ec4899 50%,#f97316 100%)}
+.dau.tpl-sn2{background:linear-gradient(135deg,#1d4ed8 0%,#7c3aed 55%,#ec4899 100%)}
+.dau.tpl-gs0{background:linear-gradient(135deg,#8b1111 0%,#14532d 55%,#0f3d2e 100%)}
+.dau.tpl-gs1{background:linear-gradient(135deg,#0b4628 0%,#166534 45%,#b91c1c 100%)}
+.dau.tpl-gs2{background:linear-gradient(135deg,#172554 0%,#1e40af 50%,#991b1b 100%)}
+.dau.tpl-tet0{background:linear-gradient(135deg,#991b1b 0%,#dc2626 55%,#d97706 100%)}
+.dau.tpl-tet1{background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 50%,#eab308 100%)}
+.dau.tpl-khao0{background:linear-gradient(135deg,#c2410c 0%,#ea580c 50%,#eab308 100%)}
+.dau.tpl-khao1{background:linear-gradient(135deg,#0369a1 0%,#7c3aed 55%,#db2777 100%)}
 button.dang-chay{opacity:.78;pointer-events:none}
 button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:quay .65s linear infinite}
 .ds-quan{display:grid;gap:8px}.ds-quan+label{margin-top:18px}#quan-moi{margin-top:10px}#quan-moi input{margin-bottom:6px}#quan-moi .nut{background:#fff}#quan-moi b{font-weight:600}#quan-moi small{color:var(--phu);font-size:13.5px}
@@ -278,8 +292,49 @@ function tim_tpl(ma) {
   return null;
 }
 function tach_loi_nhan(raw) {
-  var t = String(raw || ''), m = t.match(/^\[tpl:([a-z0-9]+)\]\s*/i);
-  return { tpl: m ? tim_tpl(m[1]) : null, text: m ? t.slice(m[0].length) : t };
+  var t = String(raw || ''), by = '', tpl = null;
+  var mb = t.match(/\[by:([^\]]+)\]\s*/i);
+  if (mb) { by = mb[1]; t = t.replace(mb[0], ''); }
+  var mt = t.match(/\[tpl:([a-z0-9]+)\]\s*/i);
+  if (mt) { tpl = tim_tpl(mt[1]); t = t.replace(mt[0], ''); }
+  return { tpl: tpl, by: by, text: t.trim() };
+}
+function ve_trang_tri(ma) {
+  if (!ma) return '';
+  var nhom = ma.replace(/\d+$/, '');
+  var den = (nhom === 'gs' || nhom === 'sn') ? '<div class="tpl-den">' + Array(15).join('<i></i>') + '</div>' : '';
+  var hat = nhom === 'gs' ? ['❄️', '❅', '✦', '❄️', '⭐', '❅', '❄️', '✦', '❄️', '❅']
+    : nhom === 'sn' ? ['🎉', '✨', '🎈', '🎊', '⭐', '✨', '🎉', '🎈', '🎊', '✨']
+    : nhom === 'tet' ? ['🌼', '🌸', '✨', '🧧', '🌼', '🌸', '✨', '🌼', '🌸', '✨']
+    : ['✨', '🎉', '🥳', '⭐', '🎊', '✨', '🎉', '⭐', '🎊', '✨'];
+  var roi = hat.map(function (c, i) {
+    return '<span class="tpl-roi" style="left:' + (5 + i * 9.5) + '%;animation-delay:' + ((i * 0.65) % 4.5).toFixed(2) + 's;animation-duration:' + (4.5 + (i % 4) * 1.1).toFixed(1) + 's;font-size:' + (13 + (i % 3) * 4) + 'px">' + c + '</span>';
+  }).join('');
+  var svg = '';
+  if (nhom === 'gs') {
+    // Ong gia Noel vui ve + Cay thong Noel + Hop qua
+    svg = '<svg class="tpl-hinh" viewBox="0 0 240 150" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g transform="translate(132,12)"><polygon points="48,14 14,72 82,72" fill="#15803d"/><polygon points="48,44 8,104 88,104" fill="#166534"/><polygon points="48,76 2,130 94,130" fill="#14532d"/><rect x="41" y="128" width="14" height="16" rx="2" fill="#78350f"/><polygon points="48,2 52,11 62,11 54,17 57,26 48,20 39,26 42,17 34,11 44,11" fill="#facc15"/><circle cx="38" cy="58" r="5" fill="#ef4444"/><circle cx="60" cy="64" r="4.5" fill="#fde047"/><circle cx="30" cy="92" r="5.5" fill="#60a5fa"/><circle cx="56" cy="90" r="5" fill="#ef4444"/><circle cx="70" cy="114" r="5" fill="#fde047"/><circle cx="24" cy="118" r="5" fill="#f472b6"/></g>' +
+      '<g transform="translate(12,18)"><path d="M22 132c0-26 16-42 42-42s42 16 42 42z" fill="#dc2626"/><rect x="58" y="92" width="12" height="40" fill="#fff"/><rect x="26" y="114" width="76" height="10" fill="#1f2937"/><rect x="57" y="112" width="14" height="14" rx="2" fill="#facc15"/><circle cx="64" cy="64" r="24" fill="#fed7aa"/><path d="M38 68c0 22 14 34 26 34s26-12 26-34c-6 6-14 8-26 8s-20-2-26-8z" fill="#ffffff"/><path d="M40 52c4-24 22-36 42-28 10 4 16 14 18 24l-14 2c-4-8-10-12-18-12-12 0-20 6-28 14z" fill="#dc2626"/><circle cx="99" cy="48" r="7" fill="#ffffff"/><rect x="37" y="47" width="54" height="11" rx="5.5" fill="#ffffff"/><circle cx="55" cy="63" r="3" fill="#1f2937"/><circle cx="73" cy="63" r="3" fill="#1f2937"/><circle cx="64" cy="70" r="4.5" fill="#ef4444"/><circle cx="48" cy="70" r="4" fill="#fca5a5" opacity=".7"/><circle cx="80" cy="70" r="4" fill="#fca5a5" opacity=".7"/></g>' +
+      '<g transform="translate(106,112)"><rect x="0" y="6" width="32" height="28" rx="4" fill="#ef4444"/><rect x="13" y="6" width="6" height="28" fill="#fde047"/><rect x="0" y="17" width="32" height="6" fill="#fde047"/><path d="M16 6c-6-8-14-4-8 0h16c6-4-2-8-8 0z" fill="#fde047"/></g></svg>';
+  } else if (nhom === 'sn') {
+    // Banh kem sinh nhat + Bong bay
+    svg = '<svg class="tpl-hinh" viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g><ellipse cx="42" cy="46" rx="22" ry="28" fill="#f472b6"/><path d="M42 74v46" stroke="#fff" stroke-width="2" opacity=".7"/><ellipse cx="72" cy="36" rx="20" ry="26" fill="#facc15"/><path d="M72 62v54" stroke="#fff" stroke-width="2" opacity=".7"/><ellipse cx="182" cy="44" rx="22" ry="27" fill="#38bdf8"/><path d="M182 71v48" stroke="#fff" stroke-width="2" opacity=".7"/></g>' +
+      '<g transform="translate(64,44)"><rect x="12" y="54" width="96" height="44" rx="10" fill="#fff1f2"/><path d="M12 64c12 10 20-4 32 4s20-4 32 4 20-4 32 4v-12H12z" fill="#fb7185"/><rect x="26" y="28" width="68" height="30" rx="8" fill="#fde68a"/><path d="M26 36c10 8 16-4 24 3s16-4 22 3 14-4 22 3v-9H26z" fill="#f43f5e"/><rect x="44" y="12" width="6" height="16" rx="2" fill="#38bdf8"/><ellipse cx="47" cy="8" rx="4" ry="6" fill="#facc15"/><rect x="57" y="8" width="6" height="20" rx="2" fill="#a78bfa"/><ellipse cx="60" cy="4" rx="4" ry="6" fill="#facc15"/><rect x="70" y="12" width="6" height="16" rx="2" fill="#34d399"/><ellipse cx="73" cy="8" rx="4" ry="6" fill="#facc15"/><rect x="4" y="96" width="112" height="8" rx="4" fill="#ffffff"/></g></svg>';
+  } else if (nhom === 'tet') {
+    // Long den do + Li xi + Hoa mai
+    svg = '<svg class="tpl-hinh" viewBox="0 0 220 150" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g transform="translate(26,6)"><line x1="36" y1="0" x2="36" y2="18" stroke="#fde047" stroke-width="3"/><ellipse cx="36" cy="54" rx="30" ry="34" fill="#dc2626"/><ellipse cx="36" cy="54" rx="16" ry="34" fill="#ef4444"/><rect x="24" y="16" width="24" height="8" rx="3" fill="#facc15"/><rect x="24" y="84" width="24" height="8" rx="3" fill="#facc15"/><line x1="36" y1="92" x2="36" y2="122" stroke="#facc15" stroke-width="4"/></g>' +
+      '<g transform="translate(112,38) rotate(-8)"><rect x="0" y="0" width="64" height="92" rx="10" fill="#dc2626" stroke="#facc15" stroke-width="3"/><path d="M0 18l32 22 32-22" stroke="#facc15" stroke-width="3" fill="none"/><circle cx="32" cy="42" r="14" fill="#facc15"/><text x="32" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#991b1b">FSD</text></g></svg>';
+  } else {
+    // Lien hoan: 2 ly cham coc
+    svg = '<svg class="tpl-hinh" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+      '<g transform="translate(24,30) rotate(-14)"><rect x="10" y="16" width="54" height="10" rx="5" fill="#fff"/><path d="M16 26h42l-5 66a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="#fde047"/><circle cx="30" cy="84" r="5" fill="#0f4f43"/><circle cx="44" cy="82" r="5" fill="#0f4f43"/></g>' +
+      '<g transform="translate(104,20) rotate(14)"><rect x="10" y="16" width="54" height="10" rx="5" fill="#fff"/><path d="M16 26h42l-5 66a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="#fb923c"/><circle cx="30" cy="84" r="5" fill="#fff" opacity=".7"/><circle cx="44" cy="82" r="5" fill="#fff" opacity=".7"/></g>' +
+      '<path d="M100 10l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fde047"/></svg>';
+  }
+  return '<div class="tpl-bg">' + den + roi + svg + '</div>';
 }
 var tpl_chon = '';
 function random_tpl(nhom_id) {
@@ -293,11 +348,16 @@ function ve_dau() {
   var d = s.song.dot, tong = s.nguoi.length, da = tong - con_cho().length;
   var dau_el = $('dau').parentElement;
   dau_el.className = 'dau';
+  var cu_bg = dau_el.querySelector('.tpl-bg'); if (cu_bg) cu_bg.remove();
   var nut_toi = s.link_khach ? '<span class="toi">' + h(s.toi || 'Khách') + '</span>' : '<button class="toi" data-viec="doi-ten">' + h(s.toi || (s.khach ? 'Khách' : 'Chọn tên')) + '</button>';
   if (!d) { $('dau').innerHTML = '<div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p>Chưa ai mời nước, cổ họng cả nhóm đang chờ</p></div>' + nut_toi; return; }
   var ln = tach_loi_nhan(d.loi_nhan);
-  if (ln.tpl) dau_el.className = 'dau tpl-' + ln.tpl.ma;
-  var la_chu = !s.khach && s.toi === d.nguoi_moi, mo = dang_mo();
+  if (ln.tpl) {
+    dau_el.className = 'dau tpl-' + ln.tpl.ma;
+    dau_el.insertAdjacentHTML('afterbegin', ve_trang_tri(ln.tpl.ma));
+  }
+  var chu_dot = ln.by || d.nguoi_moi;
+  var la_chu = !s.khach && (s.toi === chu_dot || s.toi === d.nguoi_moi), mo = dang_mo();
   var nut_hanh_dong = '';
   if (!s.khach) {
     if (la_chu || !mo) nut_hanh_dong += '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button>';
@@ -471,7 +531,7 @@ function hop_mo_dot(id) {
       return '<button type="button" data-tpl="' + x.id + '" aria-pressed="' + (x.id === '') + '">' + x.ten + '</button>';
     }).join('') + '</div><p class="mo" id="tpl-xem" style="margin-top:6px;font-size:13.5px" hidden></p>' +
     '<label for="gio-chot">Giờ chốt hôm nay</label><input type="time" id="gio-chot" value="' + gt + '">' +
-    '<label for="nguoi-moi">Người mời</label><select id="nguoi-moi">' + s.nguoi.map(function (n) { return '<option' + (n === s.toi ? ' selected' : '') + '>' + h(n) + '</option>'; }).join('') + '</select>' +
+    '<label for="nguoi-moi">Ai mời? (gõ tự do, vd: FSD, Quỹ phòng…)</label><input type="text" id="nguoi-moi" list="ds-nguoi-moi" maxlength="40" value="' + h(s.toi || 'FSD') + '" placeholder="Nhập tên người mời hoặc FSD"><datalist id="ds-nguoi-moi"><option value="FSD"><option value="Quỹ phòng">' + s.nguoi.map(function (n) { return '<option value="' + h(n) + '">'; }).join('') + '</datalist>' +
     '<label for="loi-nhan">Lời nhắn</label><input type="text" id="loi-nhan" maxlength="200" placeholder="Không bắt buộc">' +
     '<p class="loi" id="loi" hidden></p><div class="chan"><button class="nut phu" data-viec="mo-dot">Đổi quán</button><button class="nut" data-viec="luu-dot">' + (dang_mo() ? 'Chốt đợt cũ, mở đợt này' : 'Mở đợt') + '</button></div>');
   ve_tt();
@@ -690,9 +750,11 @@ var VIEC = {
     if (g.length < 2) throw new Error('Hãy chọn giờ chốt.');
     han.setHours(+g[0], +g[1], 0, 0);
     if (+han <= bay_gio()) throw new Error('Giờ chốt phải sau bây giờ.');
+    var nm = $('nguoi-moi').value.trim();
+    if (!nm) throw new Error('Hãy nhập tên người mời.');
     var ln = $('loi-nhan').value.trim();
     var loi_nhan = (tpl_chon ? '[tpl:' + tpl_chon + '] ' : '') + ln;
-    return goi('apiMoDot', { nguoi_moi: $('nguoi-moi').value, quan_id: quan_chon.id, thay: s.song.dot ? s.song.dot.id : '', han_chot: +han, loi_nhan: loi_nhan.trim() }).then(function (x) {
+    return goi('apiMoDot', { nguoi_moi: nm, nguoi_tao: s.toi || nm, quan_id: quan_chon.id, thay: s.song.dot ? s.song.dot.id : '', han_chot: +han, loi_nhan: loi_nhan.trim() }).then(function (x) {
       nhan_song(x); s.the = 'nhom'; mo_truoc = null;
       try { nho('tai_cache', JSON.stringify({ song: s.song, nguoi: s.nguoi, quan: s.quan, mon: s.mon, link: s.link })); } catch (e) {}
       return tai_mon().then(hop_gui);
