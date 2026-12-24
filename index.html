@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light;--nen:#edf3f0;--the:#fff;--muc:#10231f;--phu:#53675f;--vien:#d3dfd9;--la:#0f4f43;--la-nhat:#dcebe4;--chanh:#d8e94a;--do:#a8321f}
+:root{color-scheme:light;--nen:#eff6ff;--the:#fff;--muc:#0f172a;--phu:#475569;--vien:#dbeafe;--la:#0369a1;--la-nhat:#e0f2fe;--chanh:#fde047;--do:#dc2626;--dau-bg:linear-gradient(135deg,#0284c7 0%,#1d4ed8 100%)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:36px}
@@ -37,11 +37,11 @@ h1,h2,h3,p{margin:0}
 .gop-trang{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 @media(min-width:960px){.gop-trang.co-nhom{grid-template-columns:minmax(0,1fr) 370px}.gop-trang.co-nhom #nhom{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;padding-right:2px}}
 .gop-trang #nhom .hai{grid-template-columns:1fr;gap:0}
-.dau{background:var(--la);color:#fff}
+.dau{background:var(--dau-bg);color:#fff}
 .dau .khung{display:flex;gap:16px;align-items:center;padding-top:16px;padding-bottom:18px}
 .dau .thong-tin{flex:1;min-width:0}
 .dau h1{font-size:21px;line-height:1.3;font-weight:700;text-wrap:balance}
-.dau p{color:#c9ded5;font-size:14.5px}
+.dau p{color:rgba(255,255,255,.88);font-size:14.5px}
 .dau .hieu{color:var(--chanh);font-weight:700}
 .dau .han{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;margin-top:4px}
 .ly{width:58px;flex:none;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -180,6 +180,31 @@ ol{margin:8px 0;padding-left:22px}ol li{margin:6px 0}
 .toi{position:absolute;right:16px;top:12px;padding:6px 11px}.dau .thong-tin>:first-child{padding-right:104px;min-height:26px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script>
+var BO_MAU = [
+  { ten: 'Đại dương', nen: '#eff6ff', vien: '#dbeafe', la: '#0369a1', nhat: '#e0f2fe', chanh: '#fde047', dau: 'linear-gradient(135deg,#0284c7 0%,#1d4ed8 100%)' },
+  { ten: 'Trà đào', nen: '#fff7ed', vien: '#fed7aa', la: '#c2410c', nhat: '#ffedd5', chanh: '#fef08a', dau: 'linear-gradient(135deg,#ea580c 0%,#e11d48 100%)' },
+  { ten: 'Khoai môn', nen: '#f5f3ff', vien: '#ddd6fe', la: '#6d28d9', nhat: '#ede9fe', chanh: '#d9f99d', dau: 'linear-gradient(135deg,#6d28d9 0%,#9333ea 100%)' },
+  { ten: 'Matcha tươi', nen: '#ecfdf5', vien: '#a7f3d0', la: '#047857', nhat: '#d1fae5', chanh: '#fde047', dau: 'linear-gradient(135deg,#059669 0%,#0d9488 100%)' },
+  { ten: 'Cà phê sữa', nen: '#fefce8', vien: '#fde68a', la: '#92400e', nhat: '#fef3c7', chanh: '#fde047', dau: 'linear-gradient(135deg,#78350f 0%,#b45309 100%)' },
+  { ten: 'Dâu sữa', nen: '#fdf2f8', vien: '#fbcfe8', la: '#be185d', nhat: '#fce7f3', chanh: '#fef08a', dau: 'linear-gradient(135deg,#be185d 0%,#db2777 100%)' }
+];
+var mau_idx = 0;
+function ap_mau(i) {
+  mau_idx = (i + BO_MAU.length) % BO_MAU.length;
+  var m = BO_MAU[mau_idx], r = document.documentElement.style;
+  r.setProperty('--nen', m.nen); r.setProperty('--vien', m.vien);
+  r.setProperty('--la', m.la); r.setProperty('--la-nhat', m.nhat);
+  r.setProperty('--chanh', m.chanh); r.setProperty('--dau-bg', m.dau);
+  try { sessionStorage.setItem('dn_mau', String(mau_idx)); } catch (e) {}
+}
+(function () {
+  var cu = -1;
+  try { var v = sessionStorage.getItem('dn_mau'); if (v !== null) cu = +v; } catch (e) {}
+  var ds = BO_MAU.map(function (_, i) { return i; }).filter(function (i) { return i !== cu; });
+  ap_mau(ds[Math.floor(Math.random() * ds.length)]);
+})();
+</script>
 </head>
 <body>
 <header class="dau"><div class="khung" id="dau"><div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p><span class="quay"></span><span id="chu-tai">Đang lắc trà sữa…</span></p></div></div></header>
@@ -507,7 +532,8 @@ function ve_dau() {
   var dau_el = $('dau').parentElement;
   dau_el.className = 'dau';
   var cu_bg = dau_el.querySelector('.tpl-bg'); if (cu_bg) cu_bg.remove();
-  var nut_toi = s.link_khach ? '<span class="toi">' + h(s.toi || 'Khách') + '</span>' : '<button class="toi" data-viec="doi-ten">' + h(s.toi || (s.khach ? 'Khách' : 'Chọn tên')) + '</button>';
+  var nut_mau = '<button class="toi" data-viec="doi-mau" title="Đổi tông màu giao diện" style="margin-right:6px">🎨</button>';
+  var nut_toi = '<div style="display:flex;align-items:flex-start;flex:none">' + nut_mau + (s.link_khach ? '<span class="toi">' + h(s.toi || 'Khách') + '</span>' : '<button class="toi" data-viec="doi-ten">' + h(s.toi || (s.khach ? 'Khách' : 'Chọn tên')) + '</button>') + '</div>';
   if (!d) { $('dau').innerHTML = '<div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p>Chưa ai mời nước, cổ họng cả nhóm đang chờ</p></div>' + nut_toi; return; }
   var ln = tach_loi_nhan(d.loi_nhan);
   if (ln.tpl) {
@@ -539,7 +565,7 @@ function ve_than() {
   $('chon').hidden = !d; $('nhom').hidden = !d || s.khach;
   if ($('gop-trang')) $('gop-trang').classList.toggle('co-nhom', !!d && !s.khach);
   if (!d) {
-    $('trong').innerHTML = s.khach ? '<div class="the"><h2>Chưa có đợt nước nào đang mở</h2><p class="mo">Bạn quay lại sau, hoặc hỏi người gửi link nhé.</p></div>' : '<div class="the trong-ly">' + ve_ly(0, '#0f4f43') + '<div><h2>' + cau_trong[0] + '</h2><p class="mo">' + cau_trong[1] + '</p><button class="nut" data-viec="mo-dot">Để tôi mời, mở đợt nào!</button></div></div>';
+    $('trong').innerHTML = s.khach ? '<div class="the"><h2>Chưa có đợt nước nào đang mở</h2><p class="mo">Bạn quay lại sau, hoặc hỏi người gửi link nhé.</p></div>' : '<div class="the trong-ly">' + ve_ly(0, BO_MAU[mau_idx].la) + '<div><h2>' + cau_trong[0] + '</h2><p class="mo">' + cau_trong[1] + '</p><button class="nut" data-viec="mo-dot">Để tôi mời, mở đợt nào!</button></div></div>';
     return;
   }
   ve_toi(); ve_menu(); if (!s.khach) ve_nhom();
@@ -993,6 +1019,7 @@ function luu_don(p, xong) {
 function mon_toi() { return cua(s.toi).filter(function (d) { return d.loai === 'dat'; }); }
 var VIEC = {
   'doi-ten': function () { hop_ten(); },
+  'doi-mau': function () { ap_mau(mau_idx + 1); ve_than(); bao('Tông màu: ' + BO_MAU[mau_idx].ten); },
   'la-khach': function () { var tiep = sau_ten; vao_khach(); dong_hop(); ve(); if (tiep) tiep(); },
   'copy-khach': function () {
     var d = s.song.dot, nd = $('thu') ? $('thu').value.trim() : ('Chốt đơn lúc ' + gio(d.han_chot) + '\n' + s.link);
