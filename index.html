@@ -70,7 +70,8 @@ a.nut{display:inline-block;text-decoration:none}
 .tim{position:sticky;top:0;background:var(--nen);z-index:5;padding:14px 0 8px;margin-top:4px}
 .tim input{width:100%}
 input[type=text],input[type=search],input[type=time],select,textarea{width:100%;border:1px solid #a9bcb3;background:#fff;border-radius:11px;padding:11px 13px;min-height:46px}
-.nhom-cuon{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.nhom-cuon{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+@media(min-width:640px){.nhom-cuon{flex-wrap:wrap;overflow-x:visible}}
 .vien{border:1px solid #a9bcb3;background:#fff;border-radius:99px;padding:7px 14px;font-size:14.5px;white-space:nowrap;min-height:38px}
 .vien[aria-pressed=true]{background:var(--la);border-color:var(--la);color:#fff;font-weight:600}
 .ten-nhom{font-size:16px;font-weight:700;margin:18px 0 8px;scroll-margin-top:130px}
