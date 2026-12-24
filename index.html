@@ -364,7 +364,7 @@ function ve_dau() {
     dau_el.insertAdjacentHTML('afterbegin', ve_trang_tri(ln.tpl.ma));
   }
   var la_chu = la_chu_dot(d);
-  var nut_hanh_dong = la_chu ? '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button><button class="nut nut-dau vien-trang" data-viec="xoa-dot">Xóa đợt này</button>' : '';
+  var nut_hanh_dong = !s.khach ? ((la_chu ? '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button>' : '') + '<button class="nut nut-dau vien-trang" data-viec="xoa-dot">Xóa đợt này</button>') : '';
   $('dau').innerHTML = '<div class="ly" aria-label="' + da + ' trên ' + tong + ' người đã trả lời">' + ve_ly(tong ? da / tong : 0, '#fff') + da + '/' + tong + '</div>' +
     '<div class="thong-tin">' + (ln.tpl ? '<div class="tpl-tag">' + h(ln.tpl.nhan) + '</div>' : '<p class="hieu">FSD &amp; những người bạn</p>') +
     '<p>' + h(d.nguoi_moi) + ' mời</p><h1>' + h(d.ten_quan) + '</h1>' + (ln.text ? '<p>' + h(ln.text) + '</p>' : '') + '<p class="han" id="han"></p>' +
@@ -777,6 +777,12 @@ var VIEC = {
     return goi('apiDoiHan', { dot_id: s.song.dot.id, nguoi: s.toi, viec: 'chot' }).then(function (x) { nhan_song(x); ve(); bao('Chốt đơn! Ai chưa chọn thì hẹn đợt sau nha'); });
   },
   'xoa-dot': function (b) {
+    var d = s.song && s.song.dot;
+    if (!d) return;
+    if (!la_chu_dot(d)) {
+      var ln = tach_loi_nhan(d.loi_nhan), chu = ln.by || d.nguoi_moi;
+      return bao('Đợt này do ' + chu + ' đang mở. Chỉ ' + chu + ' hoặc HOATV mới được xóa.');
+    }
     if (!b.dataset.chac) {
       var phan = 0; s.song.don.forEach(function (x) { phan += x.so_luong; });
       b.dataset.chac = 1; b.textContent = phan ? 'Xóa luôn ' + phan + ' phần? Bấm lần nữa' : 'Bấm lần nữa để xóa';
