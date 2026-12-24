@@ -245,8 +245,9 @@ function gop() {
   s.song.don.forEach(function (d) {
     if (d.loai !== 'dat') return;
     var k = [d.mon, d.size, d.duong, d.da, d.ghi_chu].map(khong_dau).join('|');
-    var g = bang[k] || (bang[k] = { k: k, mon: d.mon, ta: mo_ta(d), sl: 0, ai: [], tt: thu_tu[khong_dau(d.mon)] });
+    var g = bang[k] || (bang[k] = { k: k, mon: d.mon, ta: mo_ta(d), sl: 0, ai: [], co_toi: false, tt: thu_tu[khong_dau(d.mon)] });
     g.sl += d.so_luong; g.ai.push(d.nguoi + (d.so_luong > 1 ? ' x' + d.so_luong : ''));
+    if (s.toi && d.nguoi === s.toi) g.co_toi = true;
   });
   return Object.keys(bang).map(function (k) { return bang[k]; })
     .sort(function (a, b) { return (a.tt == null ? 9999 : a.tt) - (b.tt == null ? 9999 : b.tt) || (a.k < b.k ? -1 : 1); });
@@ -590,7 +591,8 @@ function ve_nhom() {
   $('nhom').innerHTML = khung_moi + '<div class="hai"><div class="the"><h2>' + tong + ' phần cần đặt</h2>' +
     (g.length ? '<p class="mo" style="margin-bottom:10px">Nhập vào app xong món nào thì tick món đó. Đã nhập ' + xong + '/' + g.length + ' dòng.</p>' + g.map(function (x) {
       var da = tick[x.k] === x.sl;
-      return '<label class="dong' + (da ? ' xong' : '') + '"><input type="checkbox" data-tick="' + h(x.k) + '" data-sl="' + x.sl + '"' + (da ? ' checked' : '') + '><span class="sl">' + x.sl + ' x</span><span class="noi"><b>' + h(x.mon) + '</b>' + (x.ta ? '<br>' + h(x.ta) : '') + '<br><span class="mo">' + h(x.ai.join(', ')) + '</span></span></label>';
+      return '<div class="dong' + (da ? ' xong' : '') + '"><label style="display:flex;gap:10px;align-items:flex-start;flex:1;min-width:0;cursor:pointer"><input type="checkbox" data-tick="' + h(x.k) + '" data-sl="' + x.sl + '"' + (da ? ' checked' : '') + '><span class="sl">' + x.sl + ' x</span><span class="noi"><b>' + h(x.mon) + '</b>' + (x.ta ? '<br>' + h(x.ta) : '') + '<br><span class="mo">' + h(x.ai.join(', ')) + '</span></span></label>' +
+        (mo && x.co_toi ? '<button type="button" class="xoa" data-viec="xoa-nhom" data-k="' + h(x.k) + '" style="flex:none;padding:6px 8px;font-size:13.5px" title="Xóa phần của bạn">Bỏ</button>' : '') + '</div>';
     }).join('') : '<p class="mo">' + h(cau_chua_ai_dat) + '</p>') +
     '<div class="hang" style="margin-top:14px">' + (g.length ? '<button class="nut" data-viec="copy-don">Copy đơn</button>' : '') +
     (d.url ? '<a class="nut phu" style="text-decoration:none" target="_blank" rel="noopener" href="' + h(d.url) + '">Mở trang quán</a>' : '') + '</div></div>' +
@@ -854,6 +856,11 @@ var VIEC = {
   },
   'sua': function (b) { var i = +b.dataset.i; hop_mon(mon_toi()[i], i); },
   'xoa': function (b) { var ds = mon_toi(); ds.splice(+b.dataset.i, 1); return luu_don({ mon: ds }, chon_ngau_nhien(CAU_BO_MON)); },
+  'xoa-nhom': function (b) {
+    var k = b.dataset.k;
+    var ds = mon_toi().filter(function (d) { return [d.mon, d.size, d.duong, d.da, d.ghi_chu].map(khong_dau).join('|') !== k; });
+    return luu_don({ mon: ds }, chon_ngau_nhien(CAU_BO_MON));
+  },
   'doi-cau': function () { doi_cau_vui(); },
   'mon-ngoai': function () { hop_mon({}); },
   'khong-uong': function () {
