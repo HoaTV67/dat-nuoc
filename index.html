@@ -94,7 +94,7 @@ dialog::backdrop{background:rgba(10,30,25,.55)}
 .thu{white-space:pre-line;background:var(--nen);border-radius:11px;padding:13px;margin:12px 0;overflow-wrap:anywhere}
 .ds-quan{display:grid;gap:8px}.ds-quan+label{margin-top:18px}#quan-moi{margin-top:10px}#quan-moi input{margin-bottom:6px}#quan-moi .nut{background:#fff}#quan-moi b{font-weight:600}#quan-moi small{color:var(--phu);font-size:13.5px}
 .nut-chu{color:var(--la);text-decoration:underline;padding:8px}
-.quan-luu .xoa{padding:9px 4px;margin-right:-6px}#tt-menu{border:1.5px solid var(--vien);border-radius:11px;padding:12px 14px;margin-top:12px}#tt-menu .nut{margin-top:10px}#tt-menu .dang::before{content:"";display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:2.5px solid var(--vien);border-top-color:currentColor;border-radius:50%;animation:quay .8s linear infinite}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){#tt-menu .dang::before{animation-duration:4s}}
+.quan-luu .xoa{padding:9px 4px;margin-right:-6px}#tt-menu{border:1.5px solid var(--vien);border-radius:11px;padding:12px 14px;margin-top:12px}#tt-menu .nut{margin-top:10px}.quay{display:inline-block;width:15px;height:15px;margin-right:8px;vertical-align:-3px;border:2.5px solid rgba(15,79,67,.22);border-top-color:var(--la);border-radius:50%;animation:quay .75s linear infinite}.dau .quay{border-color:rgba(255,255,255,.3);border-top-color:#fff}.tien-do{height:6px;background:rgba(15,79,67,.12);border-radius:99px;overflow:hidden;margin-top:9px}.tien-do>i{display:block;height:100%;background:var(--la);border-radius:99px;transition:width .5s ease}.hop-tai{background:var(--la-nhat);border:1.5px solid rgba(15,79,67,.22);border-radius:12px;padding:12px 14px;margin-bottom:14px}.dong-bo-nhe{display:inline-flex;align-items:center;font-size:13px;opacity:.9;margin-top:6px}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.quay{animation-duration:4s}}
 .quan-luu{display:flex;gap:12px;align-items:center;background:var(--la-nhat);border-radius:11px;padding:11px 14px}.quan-luu>:first-child{flex:1;min-width:0;color:inherit;text-decoration:none}.quan-luu small{display:block}.quan-luu .xem{color:var(--la);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}.quan-luu a:hover b{text-decoration:underline}.ds-quan b{font-weight:600;display:block;line-height:1.35}.ds-quan small{color:var(--phu);font-size:13.5px}
 .vien-trang{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.vien-trang[data-chac]{background:var(--do);box-shadow:none}
 .nut-dau{margin-top:10px;padding:8px 16px;min-height:42px}
@@ -113,11 +113,12 @@ ol{margin:8px 0;padding-left:22px}ol li{margin:6px 0}
 </style>
 </head>
 <body>
-<header class="dau"><div class="khung" id="dau"><div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p>Đang tải…</p></div></div></header>
+<header class="dau"><div class="khung" id="dau"><div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p><span class="quay"></span>Đang tải dữ liệu…</p></div></div></header>
 <main class="khung">
   <section id="trong" hidden></section>
   <section id="chon" hidden>
     <div class="the" id="mon-toi"></div>
+    <div id="tt-ngoai" hidden></div>
     <div class="tim"><input type="search" id="o-tim" placeholder="Tìm món" aria-label="Tìm món"><div class="nhom-cuon" id="ds-nhom"></div></div>
     <div id="menu"></div>
   </section>
@@ -423,12 +424,32 @@ function nhan_menu(viec, moi) {
 }
 function la_app(u) { return /^https:\/\/(www\.)?(shopeefood\.vn\/[^\/]+\/[^\/]{3,}|food\.grab\.com\/.*restaurant\/)/i.test(u || ''); }
 function menu_hom_nay(q) { return q.so_mon && String(q.cap_nhat).slice(0, 10) === new Date(bay_gio()).toLocaleDateString('en-GB'); }
+function hoi_tt_html(viec) {
+  var giay = Math.max(0, Math.floor((Date.now() - viec.dau) / 1000));
+  var pt = Math.min(95, Math.max(8, Math.round(giay / 55 * 92)));
+  return '<p><b><span class="quay"></span>Đang lấy menu của quán… (' + giay + 's / ~55s)</b></p>' +
+    '<p class="mo">Hệ thống đang đọc danh sách món từ quán, tự cập nhật ngay khi xong.</p>' +
+    '<div class="tien-do"><i style="width:' + pt + '%"></i></div>';
+}
+function ve_tt_ngoai() {
+  var o = $('tt-ngoai'); if (!o) return;
+  if (dang_lay()) {
+    o.hidden = false;
+    o.innerHTML = '<div class="hop-tai">' + hoi_tt_html(cho) + '</div>';
+  } else if (dang_tai_mon) {
+    o.hidden = false;
+    o.innerHTML = '<div class="hop-tai"><p><b><span class="quay"></span>Đang tải danh sách món…</b></p></div>';
+  } else {
+    o.hidden = true; o.innerHTML = '';
+  }
+}
 function ve_tt() {
+  ve_tt_ngoai();
   var o = $('tt-menu'); if (!o) return;
   var q = quan_hien(), tt = cho && cho.q.id === q.id ? cho.tt : '';
   var tu_ghi = q.so_mon ? 'Đang dùng ' + q.so_mon + ' món đã lưu ngày ' + h(String(q.cap_nhat).slice(0, 5)) + '.' : q.url ? 'Mọi người vẫn đặt được: bấm link quán xem menu, rồi quay lại ghi món.' : 'Mọi người sẽ tự ghi món.';
   function nut(nhan) { return '<button class="nut phu" data-viec="lay-menu">' + nhan + '</button>'; }
-  o.innerHTML = tt === 'xin' || tt === 'dang' ? '<p class="dang"><b>Đang lấy menu của quán…</b></p><p class="mo">Khoảng 1 phút. Bạn cứ làm tiếp, menu tự hiện sau.</p>'
+  o.innerHTML = tt === 'xin' || tt === 'dang' ? hoi_tt_html(cho)
     : tt === 'tat' ? '<p><b>Chưa lấy được menu.</b></p><p class="mo">Trang chưa nối được với GitHub, xem lại GITHUB_TOKEN. ' + tu_ghi + '</p>' + nut('Thử lại')
     : tt === 'hong' ? '<p><b>Chưa lấy được menu.</b></p><p class="mo">' + tu_ghi + '</p>' + nut('Thử lại')
     : q.so_mon ? '<p><b>Có sẵn ' + q.so_mon + ' món để bấm chọn.</b></p>' + (la_app(q.url) && !menu_hom_nay(q) ? '<p class="mo">Menu lấy ngày ' + h(String(q.cap_nhat).slice(0, 5)) + '.</p>' + nut('Lấy lại menu mới') : '')
@@ -584,7 +605,22 @@ var VIEC = {
 };
 function vao_khach() { s.khach = true; s.toi = nho('ten_khach') || ''; }
 function chon_ten(t) { s.khach = false; s.toi = t; nho('ten', t); var tiep = sau_ten; sau_ten = null; dong_hop(); ve(); if (tiep) tiep(); }
-function tai_mon() { return goi('apiMon', { quan_id: s.song.dot.quan_id }).then(function (m) { s.mon = m; s.nhom = ''; $('o-tim').value = ''; ve(); }); }
+var dang_tai_mon = false;
+function tai_mon() {
+  var d = s.song && s.song.dot;
+  if (!d || !d.quan_id) { s.mon = []; ve(); return Promise.resolve(); }
+  var ck = 'mon_' + d.quan_id + '_' + (d.menu || '');
+  try {
+    var cu = JSON.parse(nho(ck) || 'null');
+    if (Array.isArray(cu) && cu.length) { s.mon = cu; s.nhom = ''; $('o-tim').value = ''; ve(); return Promise.resolve(); }
+  } catch (e) {}
+  dang_tai_mon = true; ve_tt_ngoai();
+  return goi('apiMon', { quan_id: d.quan_id }).then(function (m) {
+    dang_tai_mon = false; s.mon = m; s.nhom = ''; $('o-tim').value = '';
+    try { if (m && m.length) nho(ck, JSON.stringify(m)); } catch (e) {}
+    ve_tt_ngoai(); ve();
+  }, function (er) { dang_tai_mon = false; ve_tt_ngoai(); throw er; });
+}
 
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b || b.disabled) return;
@@ -624,7 +660,7 @@ function lam_moi() {
     ve();
   }).catch(function () {});
 }
-setInterval(ve_han, 1000);
+setInterval(function () { ve_han(); if (dang_lay()) ve_tt(); }, 1000);
 setInterval(lam_moi, 30000);
 // Xem menu quan xong quay lai thi mo san o ghi mon
 var dang_xem_menu = false;
@@ -637,16 +673,21 @@ document.addEventListener('visibilitychange', function () {
 });
 
 /** Link co ?khach=1 thi vao thang menu, khong hoi ten. */
+function ap_tai(x) {
+  nhan_song(x.song); s.nguoi = x.nguoi; s.quan = x.quan; s.mon = x.mon; s.link = location.origin + location.pathname; ve();
+}
 new Promise(function (ok) {
   if (la_gas) google.script.url.getLocation(function (l) { ok(l.parameter.khach); });
   else ok(new URLSearchParams(location.search).get('khach'));
 }).then(function (k) {
   if (k) { s.link_khach = true; vao_khach(); }
+  try { var cu = JSON.parse(nho('tai_cache') || 'null'); if (cu && cu.song) ap_tai(cu); } catch (e) {}
   return goi('apiTai');
 }).then(function (x) {
-  nhan_song(x.song); s.nguoi = x.nguoi; s.quan = x.quan; s.mon = x.mon; s.link = location.origin + location.pathname; ve();
-  if (!s.toi && !s.khach && x.song.dot) hop_ten();
-}).catch(function (e) { $('dau').innerHTML = '<div class="thong-tin"><h1>Chưa tải được</h1><p>' + h(loi_chu(e)) + '. Hãy tải lại trang.</p></div>'; });
+  try { nho('tai_cache', JSON.stringify(x)); } catch (e) {}
+  ap_tai(x);
+  if (!s.toi && !s.khach && x.song.dot && !$('hop').open) hop_ten();
+}).catch(function (e) { if (!s.song) $('dau').innerHTML = '<div class="thong-tin"><h1>Chưa tải được</h1><p>' + h(loi_chu(e)) + '. Hãy tải lại trang.</p></div>'; });
 </script>
 </body>
 </html>
