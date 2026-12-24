@@ -345,6 +345,12 @@ function random_tpl(nhom_id) {
   var ds = khac.length ? khac : nhom.ds;
   return ds[Math.floor(Math.random() * ds.length)].ma;
 }
+function la_chu_dot(d) {
+  if (!d || s.khach || !s.toi) return false;
+  if (String(s.toi).toUpperCase() === 'HOATV') return true;
+  var ln = tach_loi_nhan(d.loi_nhan), chu_dot = ln.by || d.nguoi_moi;
+  return s.toi === chu_dot || s.toi === d.nguoi_moi;
+}
 function ve_dau() {
   var d = s.song.dot, tong = s.nguoi.length, da = tong - con_cho().length;
   var dau_el = $('dau').parentElement;
@@ -357,14 +363,8 @@ function ve_dau() {
     dau_el.className = 'dau tpl-' + ln.tpl.ma;
     dau_el.insertAdjacentHTML('afterbegin', ve_trang_tri(ln.tpl.ma));
   }
-  var chu_dot = ln.by || d.nguoi_moi;
-  var la_admin = !s.khach && String(s.toi || '').toUpperCase() === 'HOATV';
-  var la_chu = la_admin || (!s.khach && (s.toi === chu_dot || s.toi === d.nguoi_moi)), mo = dang_mo();
-  var nut_hanh_dong = '';
-  if (!s.khach) {
-    if (la_chu || !mo) nut_hanh_dong += '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button>';
-    if (la_chu) nut_hanh_dong += '<button class="nut nut-dau vien-trang" data-viec="xoa-dot">Xóa đợt này</button>';
-  }
+  var la_chu = la_chu_dot(d);
+  var nut_hanh_dong = la_chu ? '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button><button class="nut nut-dau vien-trang" data-viec="xoa-dot">Xóa đợt này</button>' : '';
   $('dau').innerHTML = '<div class="ly" aria-label="' + da + ' trên ' + tong + ' người đã trả lời">' + ve_ly(tong ? da / tong : 0, '#fff') + da + '/' + tong + '</div>' +
     '<div class="thong-tin">' + (ln.tpl ? '<div class="tpl-tag">' + h(ln.tpl.nhan) + '</div>' : '<p class="hieu">FSD &amp; những người bạn</p>') +
     '<p>' + h(d.nguoi_moi) + ' mời</p><h1>' + h(d.ten_quan) + '</h1>' + (ln.text ? '<p>' + h(ln.text) + '</p>' : '') + '<p class="han" id="han"></p>' +
@@ -416,7 +416,7 @@ function ve_tu_ghi() {
   if (mo) x = '<div class="the"><h2>Ghi món theo menu của quán</h2>' + (d.url ?
     '<div class="buoc"><span>1</span><div><p>Mở menu của quán và chọn món bạn thích.</p><a class="nut chanh" id="mo-menu" target="_blank" rel="noopener" href="' + h(d.url) + '">Xem menu quán</a></div></div>' +
     '<div class="buoc"><span>2</span><div><p>Quay lại đây và ghi tên món.</p><button class="nut" data-viec="mon-ngoai">Ghi món của bạn</button></div></div>' +
-    (la_app(d.url) && !s.khach && s.toi === d.nguoi_moi ? '<p class="mo" style="border-top:1px solid var(--vien);padding-top:14px">Muốn có sẵn món kèm ảnh để bấm chọn?</p><button class="nut phu" style="margin-top:10px" data-viec="lay-menu">Lấy menu của quán</button>' : '')
+    (la_app(d.url) && la_chu_dot(d) ? '<p class="mo" style="border-top:1px solid var(--vien);padding-top:14px">Muốn có sẵn món kèm ảnh để bấm chọn?</p><button class="nut phu" style="margin-top:10px" data-viec="lay-menu">Lấy menu của quán</button>' : '')
     : '<p class="mo" style="margin-bottom:12px">Quán này chưa có link menu. Bạn cứ ghi món mình muốn, hoặc hỏi ' + h(d.nguoi_moi) + ' xem quán có gì.</p><button class="nut" data-viec="mon-ngoai">Ghi món của bạn</button>') + '</div>';
   var ds = s.song.don.filter(function (o) { return o.loai === 'dat'; }).filter(function (o) {
     o.k = khong_dau([o.mon, o.size, o.duong, o.da].join('|')); if (da[o.k]) { da[o.k] += o.so_luong; return false; } da[o.k] = o.so_luong; return true;
@@ -454,9 +454,10 @@ function ve_nhom() {
   g.forEach(function (x) { tong += x.sl; });
   var khong = s.song.don.filter(function (x) { return x.loai === 'khong'; }).map(function (x) { return x.nguoi; });
   var xong = g.filter(function (x) { return tick[x.k] === x.sl; }).length;
-  var khung_moi = '<div class="the"><h2>Góc của chủ xị</h2><div class="hang">' +
-    (mo ? '<button class="nut" data-viec="copy-moi">Copy lời mời nhóm</button><button class="nut phu" data-viec="copy-khach">Copy lời mời khách</button><button class="nut phu" data-viec="them-gio">Thêm 10 phút</button><button class="nut do" data-viec="chot">Chốt ngay</button>'
-      : '<button class="nut phu" data-viec="them-gio">Mở lại 10 phút</button>') + '</div></div>';
+  var la_chu = la_chu_dot(d);
+  var nut_chu = (mo ? '<button class="nut" data-viec="copy-moi">Copy lời mời nhóm</button><button class="nut phu" data-viec="copy-khach">Copy lời mời khách</button>' : '') +
+    (la_chu ? (mo ? '<button class="nut phu" data-viec="them-gio">Thêm 10 phút</button><button class="nut do" data-viec="chot">Chốt ngay</button>' : '<button class="nut phu" data-viec="them-gio">Mở lại 10 phút</button>') : '');
+  var khung_moi = nut_chu ? '<div class="the"><h2>' + (la_chu ? 'Góc của chủ xị' : 'Chia sẻ link đặt món') + '</h2><div class="hang">' + nut_chu + '</div></div>' : '';
   $('nhom').innerHTML = khung_moi + '<div class="hai"><div class="the"><h2>' + tong + ' phần cần đặt</h2>' +
     (g.length ? '<p class="mo" style="margin-bottom:10px">Nhập vào app xong món nào thì tick món đó. Đã nhập ' + xong + '/' + g.length + ' dòng.</p>' + g.map(function (x) {
       var da = tick[x.k] === x.sl;
@@ -762,10 +763,10 @@ var VIEC = {
       return tai_mon().then(hop_gui);
     });
   },
-  'them-gio': function () { return goi('apiDoiHan', { dot_id: s.song.dot.id, viec: 'them', phut: 10 }).then(function (x) { nhan_song(x); ve(); bao('Chốt lúc ' + gio(x.dot.han_chot)); }); },
+  'them-gio': function () { return goi('apiDoiHan', { dot_id: s.song.dot.id, nguoi: s.toi, viec: 'them', phut: 10 }).then(function (x) { nhan_song(x); ve(); bao('Chốt lúc ' + gio(x.dot.han_chot)); }); },
   'chot': function (b) {
     if (!b.dataset.chac) { b.dataset.chac = 1; b.textContent = 'Bấm lần nữa để chốt'; return; }
-    return goi('apiDoiHan', { dot_id: s.song.dot.id, viec: 'chot' }).then(function (x) { nhan_song(x); ve(); bao('Chốt đơn! Ai chưa chọn thì hẹn đợt sau nha'); });
+    return goi('apiDoiHan', { dot_id: s.song.dot.id, nguoi: s.toi, viec: 'chot' }).then(function (x) { nhan_song(x); ve(); bao('Chốt đơn! Ai chưa chọn thì hẹn đợt sau nha'); });
   },
   'xoa-dot': function (b) {
     if (!b.dataset.chac) {
