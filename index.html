@@ -40,7 +40,9 @@ h1,h2,h3,p{margin:0}
 .dau{background:var(--dau-bg);background-size:200% 200%;animation:troi 14s ease infinite;color:#fff;box-shadow:0 8px 28px rgba(15,23,42,.14)}
 .dau::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.14),transparent 45%),radial-gradient(circle at 15% 90%,rgba(255,255,255,.08),transparent 40%);pointer-events:none;z-index:0}
 @keyframes troi{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-@keyframes len{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dau.mac-dinh .tpl-bg{opacity:.9}
+.bong-bong{position:absolute;bottom:-30px;border-radius:50%;background:rgba(255,255,255,.14);animation:noi 9s ease-in infinite}
+@keyframes noi{0%{transform:translateY(0) scale(.8);opacity:0}20%{opacity:.55}85%{opacity:.35}100%{transform:translateY(-220px) scale(1.15);opacity:0}}
 .dau .khung{display:flex;gap:16px;align-items:center;padding-top:16px;padding-bottom:18px}
 .dau .thong-tin{flex:1;min-width:0}
 .dau h1{font-size:21px;line-height:1.3;font-weight:700;text-wrap:balance}
@@ -540,11 +542,16 @@ function ve_dau() {
   var cu_bg = dau_el.querySelector('.tpl-bg'); if (cu_bg) cu_bg.remove();
   var nut_mau = '<button class="toi" data-viec="doi-mau" title="Đổi tông màu giao diện" style="margin-right:6px">🎨</button>';
   var nut_toi = '<div style="display:flex;align-items:flex-start;flex:none">' + nut_mau + (s.link_khach ? '<span class="toi">' + h(s.toi || 'Khách') + '</span>' : '<button class="toi" data-viec="doi-ten">' + h(s.toi || (s.khach ? 'Khách' : 'Chọn tên')) + '</button>') + '</div>';
-  if (!d) { $('dau').innerHTML = '<div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p>Chưa ai mời nước, cổ họng cả nhóm đang chờ</p></div>' + nut_toi; return; }
+  if (!d) {
+    dau_el.insertAdjacentHTML('afterbegin', '<div class="tpl-bg">' + [12,26,42,58,74,88].map(function(l,i){return '<span class="bong-bong" style="left:'+l+'%;width:'+(14+(i%3)*10)+'px;height:'+(14+(i%3)*10)+'px;animation-delay:'+(i*1.3)+'s;animation-duration:'+(7+(i%3)*2)+'s"></span>';}).join('') + '</div>');
+    $('dau').innerHTML = '<div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p>Chưa ai mời nước, cổ họng cả nhóm đang chờ</p></div>' + nut_toi; return;
+  }
   var ln = tach_loi_nhan(d.loi_nhan);
   if (ln.tpl) {
     dau_el.className = 'dau tpl-' + ln.tpl.ma;
     dau_el.insertAdjacentHTML('afterbegin', ve_trang_tri(ln.tpl.ma));
+  } else {
+    dau_el.insertAdjacentHTML('afterbegin', '<div class="tpl-bg">' + [12,26,42,58,74,88].map(function(l,i){return '<span class="bong-bong" style="left:'+l+'%;width:'+(14+(i%3)*10)+'px;height:'+(14+(i%3)*10)+'px;animation-delay:'+(i*1.3)+'s;animation-duration:'+(7+(i%3)*2)+'s"></span>';}).join('') + '</div>');
   }
   var la_chu = la_chu_dot(d);
   var nut_hanh_dong = !s.khach ? ((la_chu ? '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button>' : '') + '<button class="nut nut-dau vien-trang" data-viec="xoa-dot">Xóa đợt này</button>') : '';
@@ -571,7 +578,9 @@ function ve_than() {
   $('chon').hidden = !d; $('nhom').hidden = !d || s.khach;
   if ($('gop-trang')) $('gop-trang').classList.toggle('co-nhom', !!d && !s.khach);
   if (!d) {
-    $('trong').innerHTML = s.khach ? '<div class="the"><h2>Chưa có đợt nước nào đang mở</h2><p class="mo">Bạn quay lại sau, hoặc hỏi người gửi link nhé.</p></div>' : '<div class="the trong-ly">' + ve_ly(0, BO_MAU[mau_idx].la) + '<div><h2>' + cau_trong[0] + '</h2><p class="mo">' + cau_trong[1] + '</p><button class="nut" data-viec="mo-dot">Để tôi mời, mở đợt nào!</button></div></div>';
+    $('trong').innerHTML = s.khach ? '<div class="the"><h2>Chưa có đợt nước nào đang mở</h2><p class="mo">Bạn quay lại sau, hoặc hỏi người gửi link nhé.</p></div>'
+      : '<div class="the trong-ly">' + ve_ly(0, BO_MAU[mau_idx].la) + '<div><h2>' + cau_trong[0] + '</h2><p class="mo">' + cau_trong[1] + '</p><button class="nut" data-viec="mo-dot">Để tôi mời, mở đợt nào!</button></div></div>' +
+        '<div class="hop-vui" id="hop-vui"><span class="chu-vui" id="cau-vui">' + h(cau_vui) + '</span><button type="button" class="nut-vui" data-viec="doi-cau" title="Đổi câu khác">🎲</button></div>';
     return;
   }
   ve_toi(); ve_menu(); if (!s.khach) ve_nhom();
