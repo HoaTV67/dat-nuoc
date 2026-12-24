@@ -1150,7 +1150,7 @@ var VIEC = {
     if (!d) return;
     if (!la_chu_dot(d)) {
       var ln = tach_loi_nhan(d.loi_nhan), chu = ln.by || d.nguoi_moi;
-      return bao('Đợt này do ' + chu + ' đang mở. Chỉ ' + chu + ' hoặc HOATV mới được xóa.');
+      return bao('Đợt này do ' + chu + ' đang mở. Chỉ ' + chu + ' mới được xóa.');
     }
     if (!b.dataset.chac) {
       var phan = 0; s.song.don.forEach(function (x) { phan += x.so_luong; });
