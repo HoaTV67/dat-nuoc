@@ -28,12 +28,15 @@
 :root{color-scheme:light;--nen:#edf3f0;--the:#fff;--muc:#10231f;--phu:#53675f;--vien:#d3dfd9;--la:#0f4f43;--la-nhat:#dcebe4;--chanh:#d8e94a;--do:#a8321f}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:88px}
+body{margin:0;background:var(--nen);color:var(--muc);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;padding-bottom:36px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid #2f7fd1;outline-offset:2px}
 h1,h2,h3,p{margin:0}
-.khung{max-width:1080px;margin:0 auto;padding:0 16px}
+.khung{max-width:1240px;margin:0 auto;padding:0 16px}
+.gop-trang{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:960px){.gop-trang.co-nhom{grid-template-columns:minmax(0,1fr) 370px}.gop-trang.co-nhom #nhom{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;padding-right:2px}}
+.gop-trang #nhom .hai{grid-template-columns:1fr;gap:0}
 .dau{background:var(--la);color:#fff}
 .dau .khung{display:flex;gap:16px;align-items:center;padding-top:16px;padding-bottom:18px}
 .dau .thong-tin{flex:1;min-width:0}
@@ -166,17 +169,17 @@ ol{margin:8px 0;padding-left:22px}ol li{margin:6px 0}
 <header class="dau"><div class="khung" id="dau"><div class="thong-tin"><h1>FSD &amp; những người bạn</h1><p><span class="quay"></span>Đang tải dữ liệu…</p></div></div></header>
 <main class="khung">
   <section id="trong" hidden></section>
-  <section id="chon" hidden>
-    <div class="the" id="mon-toi"></div>
-    <div id="tt-ngoai" hidden></div>
-    <div class="tim"><input type="search" id="o-tim" placeholder="Tìm món" aria-label="Tìm món"><div class="nhom-cuon" id="ds-nhom"></div></div>
-    <div id="menu"></div>
-  </section>
-  <section id="nhom" hidden></section>
+  <div id="gop-trang" class="gop-trang">
+    <section id="chon" hidden>
+      <div class="the" id="mon-toi"></div>
+      <div id="tt-ngoai" hidden></div>
+      <div class="tim"><input type="search" id="o-tim" placeholder="Tìm món" aria-label="Tìm món"><div class="nhom-cuon" id="ds-nhom"></div></div>
+      <div id="menu"></div>
+    </section>
+    <section id="nhom" hidden></section>
+  </div>
 </main>
-<nav class="day" id="day" hidden><div class="khung">
-  <button data-the="chon">Chọn món</button><button data-the="nhom">Đơn cả nhóm</button>
-</div></nav>
+<nav class="day" id="day" hidden></nav>
 <dialog id="hop" aria-labelledby="hop-ten"><button class="dong-hop" id="dong-hop" aria-label="Đóng">×</button><div class="hop" id="hop-noi"></div></dialog>
 <div class="bao" id="bao" role="status" hidden></div>
 
@@ -384,15 +387,14 @@ function ve_han() {
 }
 function ve_than() {
   var d = s.song.dot;
-  if (s.khach) s.the = 'chon';
-  $('trong').hidden = !!d; $('day').hidden = !d || s.khach;
-  $('chon').hidden = !d || s.the !== 'chon'; $('nhom').hidden = !d || s.the !== 'nhom';
-  document.querySelectorAll('#day button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.the === s.the); });
+  $('trong').hidden = !!d; $('day').hidden = true;
+  $('chon').hidden = !d; $('nhom').hidden = !d || s.khach;
+  if ($('gop-trang')) $('gop-trang').classList.toggle('co-nhom', !!d && !s.khach);
   if (!d) {
     $('trong').innerHTML = s.khach ? '<div class="the"><h2>Chưa có đợt nước nào đang mở</h2><p class="mo">Bạn quay lại sau, hoặc hỏi người gửi link nhé.</p></div>' : '<div class="the trong-ly">' + ve_ly(0, '#0f4f43') + '<div><h2>' + cau_trong[0] + '</h2><p class="mo">' + cau_trong[1] + '</p><button class="nut" data-viec="mo-dot">Để tôi mời, mở đợt nào!</button></div></div>';
     return;
   }
-  ve_toi(); ve_menu(); ve_nhom();
+  ve_toi(); ve_menu(); if (!s.khach) ve_nhom();
 }
 function ve_toi() {
   var mo = dang_mo(), ds_goc = s.toi ? cua(s.toi) : [], khong_dong = ds_goc.filter(function (d) { return d.loai === 'khong'; })[0], khong = !!khong_dong, x = '';
