@@ -338,12 +338,24 @@ var cau_chua_chon = chon_ngau_nhien(CAU_CHUA_CHON);
 var cau_khong_uong = chon_ngau_nhien(CAU_KHONG_UONG);
 var cau_chua_ai_dat = chon_ngau_nhien(CAU_CHUA_AI_DAT);
 var cau_vui = chon_ngau_nhien(CAU_XA_STRESS);
+var CAU_CHUC_SN = [
+  '🎂 Chúc mừng sinh nhật! Tuổi mới bug tự fix, deadline tự lùi, lương tự tăng!',
+  '🥳 Happy Birthday! Hôm nay uống full topping cũng 0 calo — luật sinh nhật quy định thế!',
+  '🎈 Chúc chủ tiệc tuổi mới ví luôn dày như số tab Chrome đang mở!',
+  '🎁 Sinh nhật vui vẻ! Chúc trẻ mãi không già, năm sau lại tiếp tục mời nước cả phòng nha!',
+  '🍰 Thêm tuổi mới bớt áp lực, thêm niềm vui, đi làm ngày nào cũng nhẹ nhàng như chiều thứ Sáu!',
+  '🎉 Happy Birthday! Hôm nay ai chúc hay nhất xin phép được chọn size L nha!',
+  '✨ Chúc tuổi mới sự nghiệp lên hương, tình duyên nở rộ, uống ly nào cũng trúng vị ngon!',
+  '🥂 Mừng ngày đặc biệt! Chúc chủ tiệc luôn vui vẻ, khỏe mạnh và... không bao giờ gặp lỗi lúc 5h chiều!',
+  '🎊 Tuổi mới rực rỡ! Cả phòng FSD gửi ngàn lời chúc (và sẵn tiện gửi luôn vài chục ly nước)!',
+  '🎂 Chúc mừng sinh nhật! Chúc mọi kế hoạch năm mới chạy mượt không cần debug!'
+];
 var TPL_NHOM = [
   { id: '', ten: 'Mặc định', ds: [] },
   { id: 'sn', ten: '🎂 Sinh nhật', ds: [
-    { ma: 'sn0', nhan: '🎂 Chúc mừng sinh nhật! Chúc tuổi mới thật nhiều niềm vui' },
-    { ma: 'sn1', nhan: '🎉 Happy Birthday! Hôm nay có tiệc nước cực xịn' },
-    { ma: 'sn2', nhan: '🎈 Mừng sinh nhật tuổi mới, cùng nâng ly nào cả nhà' }
+    { ma: 'sn0', nhan: '🎂 Chúc mừng sinh nhật! Tuổi mới bug tự fix, lương tự tăng!' },
+    { ma: 'sn1', nhan: '🥳 Happy Birthday! Hôm nay uống full topping tính 0 calo!' },
+    { ma: 'sn2', nhan: '🎈 Chúc tuổi mới ví luôn dày như số tab Chrome đang mở!' }
   ] },
   { id: 'gs', ten: '🎄 Giáng sinh', ds: [
     { ma: 'gs0', nhan: '🎄 Merry Christmas! Noel ấm áp cùng cả nhóm' },
@@ -378,7 +390,8 @@ function chon_bien_the_phien(ma) {
   var khac = nhom.ds.filter(function (x) { return x.ma !== truoc; });
   var chon = chon_ngau_nhien(khac.length ? khac : nhom.ds);
   try { sessionStorage.setItem('dn_tpl_' + nhom_id, chon.ma); } catch (e) {}
-  return tpl_phien[nhom_id] = chon;
+  var kq = { ma: chon.ma, nhan: nhom_id === 'sn' ? chon_ngau_nhien(CAU_CHUC_SN) : chon.nhan };
+  return tpl_phien[nhom_id] = kq;
 }
 function tach_loi_nhan(raw) {
   var t = String(raw || ''), by = '', tpl = null;
@@ -535,6 +548,8 @@ function ve_toi() {
   } else x = mo ? '<h2>' + h(cau_chua_chon) + '</h2>' : '<h2>Bạn không có món trong đợt này</h2><p class="mo">Đợt đã chốt. Cần thêm món thì nhờ ' + h(s.song.dot.nguoi_moi) + ' mở thêm giờ.</p>';
   if ((s.toi || s.khach) && mo) x += '<div class="hang" style="margin-top:12px">' + (ds.length || s.khach ? '' : '<button class="nut chanh" data-viec="nhu-truoc">Đặt lại như lần trước</button>') +
     (s.mon.length ? '<button class="nut phu" data-viec="mon-ngoai">Tự gõ món</button>' : '') + (ds.length || khong || s.khach ? '' : '<button class="nut phu" data-viec="khong-uong">Hôm nay không uống</button>') + '</div>';
+  var bo_vui = ds_cau_hien_tai();
+  if (bo_vui.indexOf(cau_vui) < 0) cau_vui = chon_ngau_nhien(bo_vui);
   x += '<div class="hop-vui" id="hop-vui"><span class="chu-vui" id="cau-vui">' + h(cau_vui) + '</span><button type="button" class="nut-vui" data-viec="doi-cau" title="Đổi câu khác">🎲</button></div>';
   $('mon-toi').innerHTML = x;
 }
@@ -1080,9 +1095,15 @@ function lam_moi(ep) {
     ve();
   }).catch(function () { dang_lam_moi = false; });
 }
+function ds_cau_hien_tai() {
+  var d = s.song && s.song.dot;
+  if (d && /\[tpl:sn\d+\]/i.test(d.loi_nhan || '')) return CAU_CHUC_SN;
+  return CAU_XA_STRESS;
+}
 function doi_cau_vui() {
-  var khac = CAU_XA_STRESS.filter(function (c) { return c !== cau_vui; });
-  cau_vui = chon_ngau_nhien(khac.length ? khac : CAU_XA_STRESS);
+  var bo = ds_cau_hien_tai();
+  var khac = bo.filter(function (c) { return c !== cau_vui; });
+  cau_vui = chon_ngau_nhien(khac.length ? khac : bo);
   var el = $('cau-vui'); if (!el) return;
   el.classList.add('an');
   setTimeout(function () { if ($('cau-vui')) { $('cau-vui').textContent = cau_vui; $('cau-vui').classList.remove('an'); } }, 280);
