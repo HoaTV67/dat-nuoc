@@ -621,18 +621,19 @@ function ve_tu_ghi() {
   $('menu').innerHTML = x;
 }
 function ve_menu() {
-  document.querySelector('.tim').hidden = !s.mon.length;
-  if (!s.mon.length) return ve_tu_ghi();
+  var mon_con = s.mon.filter(function (m) { return !m.het; });
+  document.querySelector('.tim').hidden = !mon_con.length;
+  if (!mon_con.length) return ve_tu_ghi();
   var mo = dang_mo(), tim = khong_dau($('o-tim').value.trim()), nhom = [], dem = {};
   s.song.don.forEach(function (d) { if (d.loai === 'dat') dem[d.mon] = (dem[d.mon] || 0) + d.so_luong; });
-  s.mon.forEach(function (m) { var n = m.nhom || 'Menu'; if (nhom.indexOf(n) < 0) nhom.push(n); });
+  mon_con.forEach(function (m) { var n = m.nhom || 'Menu'; if (nhom.indexOf(n) < 0) nhom.push(n); });
   if (nhom.indexOf(s.nhom) < 0) s.nhom = '';
   var cuon = $('ds-nhom').scrollLeft;
   $('ds-nhom').innerHTML = nhom.length < 2 ? '' : [''].concat(nhom).map(function (n) { return '<button class="vien" data-nhom="' + h(n) + '" aria-pressed="' + (n === s.nhom) + '">' + (h(n) || 'Tất cả') + '</button>'; }).join('');
   $('ds-nhom').scrollLeft = cuon;
   var x = nhom.map(function (n) {
     if (s.nhom && !tim && n !== s.nhom) return '';
-    var ds = s.mon.filter(function (m) { return (m.nhom || 'Menu') === n && (!tim || khong_dau(m.ten).indexOf(tim) >= 0); });
+    var ds = mon_con.filter(function (m) { return (m.nhom || 'Menu') === n && (!tim || khong_dau(m.ten).indexOf(tim) >= 0); });
     return !ds.length ? '' : '<h3 class="ten-nhom">' + h(n) + '</h3><div class="luoi">' + ds.map(function (m) {
       var phu = m.het ? '<small>Hết món</small>'
         : (m.gia || dem[m.ten]) ? '<small>' + (m.gia ? '<span class="gia-phu">' + h(m.gia) + '</span>' : '') + (m.gia && dem[m.ten] ? ' · ' : '') + (dem[m.ten] ? dem[m.ten] + ' phần đã đặt' : '') + '</small>' : '';
