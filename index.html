@@ -358,7 +358,8 @@ function ve_dau() {
     dau_el.insertAdjacentHTML('afterbegin', ve_trang_tri(ln.tpl.ma));
   }
   var chu_dot = ln.by || d.nguoi_moi;
-  var la_chu = !s.khach && (s.toi === chu_dot || s.toi === d.nguoi_moi), mo = dang_mo();
+  var la_admin = !s.khach && String(s.toi || '').toUpperCase() === 'HOATV';
+  var la_chu = la_admin || (!s.khach && (s.toi === chu_dot || s.toi === d.nguoi_moi)), mo = dang_mo();
   var nut_hanh_dong = '';
   if (!s.khach) {
     if (la_chu || !mo) nut_hanh_dong += '<button class="nut chanh nut-dau" data-viec="mo-dot">Làm đợt mới</button>';
