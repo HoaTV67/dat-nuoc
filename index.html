@@ -732,7 +732,7 @@ function nhan_menu(viec, moi) {
     quan_chon = moi;
     if ($('hop').open && $('gio-chot')) { $('hop-ten').textContent = moi.ten; $('ta-quan').textContent = ta_quan(moi); }
   }
-  return goi('apiSong', ep ? { ep: 1 } : {}).then(function (x) { nhan_song(x); if (x.dot && x.dot.quan_id === moi.id) return tai_mon(); }).then(function () {
+  return goi('apiSong', { ep: 1 }).then(function (x) { nhan_song(x); if (x.dot && x.dot.quan_id === moi.id) return tai_mon(); }).then(function () {
     bao('Đã có ' + moi.so_mon + ' món để bấm chọn'); ve_tt();
   }).catch(function (er) { bao(loi_chu(er)); });
 }
