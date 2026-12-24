@@ -732,7 +732,7 @@ function nhan_menu(viec, moi) {
     quan_chon = moi;
     if ($('hop').open && $('gio-chot')) { $('hop-ten').textContent = moi.ten; $('ta-quan').textContent = ta_quan(moi); }
   }
-  return goi('apiSong').then(function (x) { nhan_song(x); if (x.dot && x.dot.quan_id === moi.id) return tai_mon(); }).then(function () {
+  return goi('apiSong', ep ? { ep: 1 } : {}).then(function (x) { nhan_song(x); if (x.dot && x.dot.quan_id === moi.id) return tai_mon(); }).then(function () {
     bao('Đã có ' + moi.so_mon + ' món để bấm chọn'); ve_tt();
   }).catch(function (er) { bao(loi_chu(er)); });
 }
@@ -1069,7 +1069,7 @@ function lam_moi(ep) {
   if (!ep && Date.now() - luc_lam_moi < 3000) return Promise.resolve();
   dang_lam_moi = true; luc_lam_moi = Date.now();
   var moc = phien_ghi;
-  return goi('apiSong').then(function (x) {
+  return goi('apiSong', ep ? { ep: 1 } : {}).then(function (x) {
     dang_lam_moi = false;
     if (dang_ghi > 0 || moc !== phien_ghi) return;
     var cu = s.song, a = JSON.stringify([cu.dot, cu.don]), b = JSON.stringify([x.dot, x.don]);
