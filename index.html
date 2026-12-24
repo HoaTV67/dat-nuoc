@@ -155,14 +155,15 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .hop-vui .chu-vui.an{opacity:0;transform:translateY(4px)}
 .hop-vui .nut-vui{flex:none;padding:7px 11px;border-radius:10px;background:#fff;border:1px solid rgba(15,79,67,.2);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .hop-vui .nut-vui:hover{background:var(--la-nhat)}
-.khung-quay{margin:14px 0;padding:18px 16px;border-radius:14px;background:linear-gradient(135deg,#0f4f43 0%,#156b5b 100%);color:#fff;text-align:center;min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(245,226,122,.35)}
-.khung-quay.dang-quay{animation:rung .14s linear infinite}
-.khung-quay.trung{background:linear-gradient(135deg,#0f4f43 0%,#15803d 60%,#ca8a04 100%);box-shadow:0 0 0 3px #facc15}
-.khung-quay img{width:68px;height:68px;border-radius:12px;object-fit:cover;border:2px solid #fff;background:#fff}
-.khung-quay .ten-trung{font-size:18px;font-weight:700;line-height:1.3}
-.khung-quay .gia-trung{font-size:14px;color:#fef08a;font-weight:600}
-.gia-loc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-@keyframes rung{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-.4deg)}75%{transform:translateX(2px) rotate(.4deg)}}.dong-bo-nhe{display:inline-flex;align-items:center;font-size:13px;opacity:.9;margin-top:6px}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.quay{animation-duration:4s}}
+.vong-wrap{position:relative;width:300px;height:300px;margin:14px auto 10px;display:flex;align-items:center;justify-content:center}
+.vong-kim{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #dc2626;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.vong-canvas{width:300px;height:300px;border-radius:50%;box-shadow:0 8px 24px rgba(15,79,67,.25),0 0 0 5px #fff,0 0 0 8px var(--la);transition:transform 4.2s cubic-bezier(.12,.85,.18,1)}
+.vong-tam{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--la);color:#fff;font-size:20px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.28);z-index:2;pointer-events:none}
+.kq-quay{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#0f4f43 0%,#15803d 60%,#ca8a04 100%);color:#fff;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(15,79,67,.22)}
+.kq-quay img{width:54px;height:54px;border-radius:10px;object-fit:cover;border:2px solid #fff;background:#fff;flex:none}
+.kq-quay b{display:block;font-size:16px;line-height:1.3}
+.kq-quay small{color:#fef08a;font-size:13.5px;font-weight:600}
+.gia-loc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.dong-bo-nhe{display:inline-flex;align-items:center;font-size:13px;opacity:.9;margin-top:6px}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.quay{animation-duration:4s}}
 .quan-luu{display:flex;gap:12px;align-items:center;background:var(--la-nhat);border-radius:11px;padding:11px 14px}.quan-luu>:first-child{flex:1;min-width:0;color:inherit;text-decoration:none}.quan-luu small{display:block}.quan-luu .xem{color:var(--la);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}.quan-luu a:hover b{text-decoration:underline}.ds-quan b{font-weight:600;display:block;line-height:1.35}.ds-quan small{color:var(--phu);font-size:13.5px}
 .vien-trang{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.vien-trang[data-chac]{background:var(--do);box-shadow:none}
 .nut-dau{margin-top:10px;padding:8px 16px;min-height:42px}
@@ -636,7 +637,8 @@ function hop_ten(tiep) {
     '<button class="la-khach" data-viec="la-khach">Tôi là khách</button></div><label for="ten-moi">Thành viên mới của nhóm</label><div class="hang" style="flex-wrap:nowrap"><input type="text" id="ten-moi" maxlength="40" placeholder="Nhập tên"><button class="nut" data-viec="them-ten">Thêm</button></div>');
 }
 var dang_sua = null;
-var mon_trung = null, dang_quay_so = false;
+var mon_trung = null, dang_quay_so = false, ds_vong = [], goc_vong = 0;
+var MAU_VONG = ['#0f4f43', '#d97706', '#0369a1', '#be185d', '#15803d', '#7c3aed', '#b91c1c', '#0d9488', '#ca8a04', '#4f46e5', '#c2410c', '#1e40af'];
 function gia_so(g) { return Number(String(g || '').replace(/[^\d]/g, '')) || 0; }
 function loc_mon_quay() {
   var tu = ($('gia-tu') ? Number($('gia-tu').value) : 0) || 0;
@@ -657,57 +659,93 @@ function loc_mon_quay() {
     co_gia: true
   };
 }
+function xao_tron(ds) {
+  var a = ds.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function ve_vong_quay() {
+  var cv = $('vong-canvas'); if (!cv) return;
+  var ctx = cv.getContext('2d'), W = cv.width, cx = W / 2, r = cx - 4;
+  ctx.clearRect(0, 0, W, W);
+  if (!ds_vong.length) {
+    ctx.fillStyle = '#e5ede9'; ctx.beginPath(); ctx.arc(cx, cx, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#53675f'; ctx.font = '600 22px "Be Vietnam Pro",sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Chưa có món phù hợp', cx, cx + 8);
+    return;
+  }
+  var n = ds_vong.length, buoc = Math.PI * 2 / n;
+  for (var i = 0; i < n; i++) {
+    var a0 = -Math.PI / 2 + i * buoc, a1 = a0 + buoc;
+    ctx.beginPath(); ctx.moveTo(cx, cx); ctx.arc(cx, cx, r, a0, a1); ctx.closePath();
+    ctx.fillStyle = MAU_VONG[i % MAU_VONG.length]; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save();
+    ctx.translate(cx, cx); ctx.rotate(a0 + buoc / 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#fff';
+    ctx.font = '700 ' + (n > 10 ? 19 : 21) + 'px "Be Vietnam Pro",sans-serif';
+    var ten = ds_vong[i].ten;
+    if (ten.length > 17) ten = ten.slice(0, 16) + '…';
+    ctx.fillText(ten, r - 20, 7);
+    ctx.restore();
+  }
+}
 function cap_nhat_dem_quay() {
   var kq = loc_mon_quay(), o = $('dem-quay');
+  ds_vong = kq.ds.length > 12 ? xao_tron(kq.ds).slice(0, 12) : kq.ds.slice();
+  goc_vong = 0;
+  var cv = $('vong-canvas');
+  if (cv) { cv.style.transition = 'none'; cv.style.transform = 'rotate(0deg)'; cv.offsetHeight; cv.style.transition = ''; }
+  ve_vong_quay();
+  if ($('kq-quay')) $('kq-quay').hidden = true;
+  if ($('nut-chot-quay')) $('nut-chot-quay').hidden = true;
+  if ($('nut-doi-vong')) $('nut-doi-vong').hidden = kq.ds.length <= 12;
   if (!o) return;
-  o.textContent = !kq.co_gia ? 'Menu này chưa có giá — sẽ quay ngẫu nhiên trong tất cả ' + kq.ds.length + ' món.'
-    : kq.ds.length ? 'Có ' + kq.ds.length + ' món phù hợp khoảng giá này.' : 'Không có món nào trong khoảng giá này, thử nới rộng giá nhé!';
+  o.textContent = !kq.co_gia ? 'Menu chưa có giá — đang hiện ' + ds_vong.length + '/' + kq.ds.length + ' món ngẫu nhiên trên vòng.'
+    : kq.ds.length ? 'Có ' + kq.ds.length + ' món phù hợp' + (kq.ds.length > 12 ? ' (đang bốc 12 món lên vòng quay).' : '.') : 'Không có món nào trong khoảng giá này, thử nới rộng giá nhé!';
 }
 function hop_quay_mon() {
-  mon_trung = null; dang_quay_so = false;
+  mon_trung = null; dang_quay_so = false; goc_vong = 0;
   var co_gia = s.mon.some(function (m) { return !m.het && gia_so(m.gia) > 0; });
-  mo_hop('<h2 id="hop-ten">🎲 Hôm nay uống gì? Để nhân phẩm quyết định!</h2>' +
+  mo_hop('<h2 id="hop-ten">🎡 Vòng quay nhân phẩm — Hôm nay uống gì?</h2>' +
     (co_gia ? '<label>Lọc mức giá (không bắt buộc — nhập nghìn đồng, vd 40 = 40.000đ)</label>' +
       '<div class="ds-tpl"><button type="button" data-gia="0,0" aria-pressed="true">Tất cả giá</button><button type="button" data-gia="0,40">Dưới 40k</button><button type="button" data-gia="40,60">40k – 60k</button><button type="button" data-gia="60,0">Trên 60k</button></div>' +
       '<div class="gia-loc"><input type="number" id="gia-tu" min="0" step="5" placeholder="Giá từ (vd: 30)"><input type="number" id="gia-den" min="0" step="5" placeholder="Đến (vd: 60)"></div>' : '') +
-    '<p class="mo" id="dem-quay" style="margin-top:8px;font-size:13.5px"></p>' +
-    '<div class="khung-quay" id="khung-quay"><span style="font-size:38px">🎲</span><div class="ten-trung">Bấm nút bên dưới để quay món!</div><div class="gia-trung">Biết đâu trúng đúng chân ái chiều nay</div></div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><p class="mo" id="dem-quay" style="font-size:13.5px"></p><button type="button" class="nut phu" id="nut-doi-vong" data-viec="doi-vong" style="padding:5px 10px;min-height:32px;font-size:13px;flex:none" hidden>🔀 Đổi món</button></div>' +
+    '<div class="vong-wrap"><div class="vong-kim"></div><canvas id="vong-canvas" class="vong-canvas" width="600" height="600"></canvas><div class="vong-tam">🧋</div></div>' +
+    '<div id="kq-quay" class="kq-quay" hidden></div>' +
     '<p class="loi" id="loi" hidden></p>' +
-    '<div class="chan"><button class="nut chanh" data-viec="bat-dau-quay" id="nut-quay">🎲 Quay ngay!</button><button class="nut" data-viec="chot-mon-quay" id="nut-chot-quay" hidden>✅ Chốt món này!</button></div>');
+    '<div class="chan"><button class="nut chanh" data-viec="bat-dau-quay" id="nut-quay">🎡 Quay ngay!</button><button class="nut" data-viec="chot-mon-quay" id="nut-chot-quay" hidden>✅ Chốt món này!</button></div>');
   cap_nhat_dem_quay();
   if ($('gia-tu')) $('gia-tu').oninput = $('gia-den').oninput = cap_nhat_dem_quay;
 }
 function chay_quay_mon() {
   if (dang_quay_so) return;
-  var kq = loc_mon_quay();
-  if (!kq.ds.length) throw new Error('Không có món nào khớp khoảng giá này.');
+  if (!ds_vong.length) throw new Error('Không có món nào khớp khoảng giá này.');
   dang_quay_so = true; mon_trung = null;
-  var khung = $('khung-quay'), nutQ = $('nut-quay'), nutC = $('nut-chot-quay');
-  nutQ.disabled = true; nutC.hidden = true;
-  khung.classList.remove('trung'); khung.classList.add('dang-quay');
-  var tong_buoc = 22, buoc = 0, cuoi = chon_ngau_nhien(kq.ds);
-  function ve_o(m, xong) {
-    if (!$('khung-quay')) return;
-    khung.innerHTML = (m.anh ? '<img alt="" referrerpolicy="no-referrer" src="' + h(m.anh) + '">' : '<span style="font-size:34px">🧋</span>') +
-      '<div class="ten-trung">' + (xong ? '🎉 ' : '🎲 ') + h(m.ten) + '</div>' +
-      '<div class="gia-trung">' + (m.gia ? h(m.gia) : (m.nhom || 'Món ngon hôm nay')) + (xong ? ' — Chốt đơn thôi!' : '') + '</div>';
-  }
-  function nhip() {
-    if (!$('khung-quay')) { dang_quay_so = false; return; }
-    buoc++;
-    if (buoc < tong_buoc) {
-      ve_o(chon_ngau_nhien(kq.ds), false);
-      var tre = 45 + Math.round(Math.pow(buoc / tong_buoc, 2.3) * 260);
-      setTimeout(nhip, tre);
-    } else {
-      dang_quay_so = false; mon_trung = cuoi;
-      khung.classList.remove('dang-quay'); khung.classList.add('trung');
-      ve_o(cuoi, true);
-      nutQ.disabled = false; nutQ.textContent = '🎲 Quay lại';
-      nutC.hidden = false;
-    }
-  }
-  nhip();
+  var cv = $('vong-canvas'), nutQ = $('nut-quay'), nutC = $('nut-chot-quay'), kqEl = $('kq-quay');
+  nutQ.disabled = true; nutC.hidden = true; kqEl.hidden = true;
+  var n = ds_vong.length, idx = Math.floor(Math.random() * n);
+  var buoc_deg = 360 / n;
+  // O i co tam o goc (i + 0.5) * buoc_deg theo chieu kim dong ho tu 12h. De kim 12h chi dung o idx: xoay them den goc muc tieu
+  var lech = (Math.random() * 0.6 - 0.3) * buoc_deg;
+  var muc_tieu = (360 - ((idx + 0.5) * buoc_deg + lech) % 360 + 360) % 360;
+  var hien_tai = goc_vong % 360;
+  var them = 360 * (5 + Math.floor(Math.random() * 3)) + ((muc_tieu - hien_tai + 360) % 360);
+  goc_vong += them;
+  cv.style.transform = 'rotate(' + goc_vong + 'deg)';
+  setTimeout(function () {
+    dang_quay_so = false;
+    if (!$('kq-quay')) return;
+    var m = mon_trung = ds_vong[idx];
+    kqEl.innerHTML = (m.anh ? '<img alt="" referrerpolicy="no-referrer" src="' + h(m.anh) + '">' : '<span style="font-size:34px">🧋</span>') +
+      '<div><b>🎉 Trúng món: ' + h(m.ten) + '</b><small>' + (m.gia ? h(m.gia) : (m.nhom || 'Chốt đơn ngay thôi!')) + '</small></div>';
+    kqEl.hidden = false;
+    nutQ.disabled = false; nutQ.textContent = '🎡 Quay lại';
+    nutC.hidden = false;
+  }, 4300);
 }
 function hop_mon(m, i) {
   if (!s.toi && !s.khach) return hop_ten(function () { hop_mon(m, i); });
@@ -974,6 +1012,7 @@ var VIEC = {
   'lam-moi': function () { return lam_moi(true).then(function () { bao('Đã cập nhật đơn mới nhất'); }); },
   'mon-ngoai': function () { hop_mon({}); },
   'quay-mon': function () { hop_quay_mon(); },
+  'doi-vong': function () { if (!dang_quay_so) cap_nhat_dem_quay(); },
   'bat-dau-quay': function () { chay_quay_mon(); },
   'chot-mon-quay': function () { if (mon_trung) hop_mon({ mon: mon_trung.ten }); },
   'khong-uong': function () {
