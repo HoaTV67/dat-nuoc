@@ -154,7 +154,15 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .hop-vui .chu-vui{font-size:15.5px;font-weight:600;color:#0f3d33;line-height:1.45;transition:opacity .35s ease,transform .35s ease}
 .hop-vui .chu-vui.an{opacity:0;transform:translateY(4px)}
 .hop-vui .nut-vui{flex:none;padding:7px 11px;border-radius:10px;background:#fff;border:1px solid rgba(15,79,67,.2);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.hop-vui .nut-vui:hover{background:var(--la-nhat)}.dong-bo-nhe{display:inline-flex;align-items:center;font-size:13px;opacity:.9;margin-top:6px}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.quay{animation-duration:4s}}
+.hop-vui .nut-vui:hover{background:var(--la-nhat)}
+.khung-quay{margin:14px 0;padding:18px 16px;border-radius:14px;background:linear-gradient(135deg,#0f4f43 0%,#156b5b 100%);color:#fff;text-align:center;min-height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(245,226,122,.35)}
+.khung-quay.dang-quay{animation:rung .14s linear infinite}
+.khung-quay.trung{background:linear-gradient(135deg,#0f4f43 0%,#15803d 60%,#ca8a04 100%);box-shadow:0 0 0 3px #facc15}
+.khung-quay img{width:68px;height:68px;border-radius:12px;object-fit:cover;border:2px solid #fff;background:#fff}
+.khung-quay .ten-trung{font-size:18px;font-weight:700;line-height:1.3}
+.khung-quay .gia-trung{font-size:14px;color:#fef08a;font-weight:600}
+.gia-loc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+@keyframes rung{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px) rotate(-.4deg)}75%{transform:translateX(2px) rotate(.4deg)}}.dong-bo-nhe{display:inline-flex;align-items:center;font-size:13px;opacity:.9;margin-top:6px}@keyframes quay{to{transform:rotate(1turn)}}@media(prefers-reduced-motion:reduce){.quay{animation-duration:4s}}
 .quan-luu{display:flex;gap:12px;align-items:center;background:var(--la-nhat);border-radius:11px;padding:11px 14px}.quan-luu>:first-child{flex:1;min-width:0;color:inherit;text-decoration:none}.quan-luu small{display:block}.quan-luu .xem{color:var(--la);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px}.quan-luu a:hover b{text-decoration:underline}.ds-quan b{font-weight:600;display:block;line-height:1.35}.ds-quan small{color:var(--phu);font-size:13.5px}
 .vien-trang{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}.vien-trang[data-chac]{background:var(--do);box-shadow:none}
 .nut-dau{margin-top:10px;padding:8px 16px;min-height:42px}
@@ -547,6 +555,7 @@ function ve_toi() {
     }).join('');
   } else x = mo ? '<h2>' + h(cau_chua_chon) + '</h2>' : '<h2>Bạn không có món trong đợt này</h2><p class="mo">Đợt đã chốt. Cần thêm món thì nhờ ' + h(s.song.dot.nguoi_moi) + ' mở thêm giờ.</p>';
   if ((s.toi || s.khach) && mo) x += '<div class="hang" style="margin-top:12px">' + (ds.length || s.khach ? '' : '<button class="nut chanh" data-viec="nhu-truoc">Đặt lại như lần trước</button>') +
+    (s.mon.filter(function (m) { return !m.het; }).length > 1 ? '<button class="nut chanh" data-viec="quay-mon">🎲 Quay món ngẫu nhiên</button>' : '') +
     (s.mon.length ? '<button class="nut phu" data-viec="mon-ngoai">Tự gõ món</button>' : '') + (ds.length || khong || s.khach ? '' : '<button class="nut phu" data-viec="khong-uong">Hôm nay không uống</button>') + '</div>';
   var bo_vui = ds_cau_hien_tai();
   if (bo_vui.indexOf(cau_vui) < 0) cau_vui = chon_ngau_nhien(bo_vui);
@@ -627,6 +636,79 @@ function hop_ten(tiep) {
     '<button class="la-khach" data-viec="la-khach">Tôi là khách</button></div><label for="ten-moi">Thành viên mới của nhóm</label><div class="hang" style="flex-wrap:nowrap"><input type="text" id="ten-moi" maxlength="40" placeholder="Nhập tên"><button class="nut" data-viec="them-ten">Thêm</button></div>');
 }
 var dang_sua = null;
+var mon_trung = null, dang_quay_so = false;
+function gia_so(g) { return Number(String(g || '').replace(/[^\d]/g, '')) || 0; }
+function loc_mon_quay() {
+  var tu = ($('gia-tu') ? Number($('gia-tu').value) : 0) || 0;
+  var den = ($('gia-den') ? Number($('gia-den').value) : 0) || 0;
+  if (tu > 0 && tu < 1000) tu *= 1000;
+  if (den > 0 && den < 1000) den *= 1000;
+  var con = s.mon.filter(function (m) { return !m.het; });
+  var co_gia = con.some(function (m) { return gia_so(m.gia) > 0; });
+  if (!co_gia || (!tu && !den)) return { ds: con, co_gia: co_gia };
+  return {
+    ds: con.filter(function (m) {
+      var g = gia_so(m.gia);
+      if (!g) return false;
+      if (tu && g < tu) return false;
+      if (den && g > den) return false;
+      return true;
+    }),
+    co_gia: true
+  };
+}
+function cap_nhat_dem_quay() {
+  var kq = loc_mon_quay(), o = $('dem-quay');
+  if (!o) return;
+  o.textContent = !kq.co_gia ? 'Menu này chưa có giá — sẽ quay ngẫu nhiên trong tất cả ' + kq.ds.length + ' món.'
+    : kq.ds.length ? 'Có ' + kq.ds.length + ' món phù hợp khoảng giá này.' : 'Không có món nào trong khoảng giá này, thử nới rộng giá nhé!';
+}
+function hop_quay_mon() {
+  mon_trung = null; dang_quay_so = false;
+  var co_gia = s.mon.some(function (m) { return !m.het && gia_so(m.gia) > 0; });
+  mo_hop('<h2 id="hop-ten">🎲 Hôm nay uống gì? Để nhân phẩm quyết định!</h2>' +
+    (co_gia ? '<label>Lọc mức giá (không bắt buộc — nhập nghìn đồng, vd 40 = 40.000đ)</label>' +
+      '<div class="ds-tpl"><button type="button" data-gia="0,0" aria-pressed="true">Tất cả giá</button><button type="button" data-gia="0,40">Dưới 40k</button><button type="button" data-gia="40,60">40k – 60k</button><button type="button" data-gia="60,0">Trên 60k</button></div>' +
+      '<div class="gia-loc"><input type="number" id="gia-tu" min="0" step="5" placeholder="Giá từ (vd: 30)"><input type="number" id="gia-den" min="0" step="5" placeholder="Đến (vd: 60)"></div>' : '') +
+    '<p class="mo" id="dem-quay" style="margin-top:8px;font-size:13.5px"></p>' +
+    '<div class="khung-quay" id="khung-quay"><span style="font-size:38px">🎲</span><div class="ten-trung">Bấm nút bên dưới để quay món!</div><div class="gia-trung">Biết đâu trúng đúng chân ái chiều nay</div></div>' +
+    '<p class="loi" id="loi" hidden></p>' +
+    '<div class="chan"><button class="nut chanh" data-viec="bat-dau-quay" id="nut-quay">🎲 Quay ngay!</button><button class="nut" data-viec="chot-mon-quay" id="nut-chot-quay" hidden>✅ Chốt món này!</button></div>');
+  cap_nhat_dem_quay();
+  if ($('gia-tu')) $('gia-tu').oninput = $('gia-den').oninput = cap_nhat_dem_quay;
+}
+function chay_quay_mon() {
+  if (dang_quay_so) return;
+  var kq = loc_mon_quay();
+  if (!kq.ds.length) throw new Error('Không có món nào khớp khoảng giá này.');
+  dang_quay_so = true; mon_trung = null;
+  var khung = $('khung-quay'), nutQ = $('nut-quay'), nutC = $('nut-chot-quay');
+  nutQ.disabled = true; nutC.hidden = true;
+  khung.classList.remove('trung'); khung.classList.add('dang-quay');
+  var tong_buoc = 22, buoc = 0, cuoi = chon_ngau_nhien(kq.ds);
+  function ve_o(m, xong) {
+    if (!$('khung-quay')) return;
+    khung.innerHTML = (m.anh ? '<img alt="" referrerpolicy="no-referrer" src="' + h(m.anh) + '">' : '<span style="font-size:34px">🧋</span>') +
+      '<div class="ten-trung">' + (xong ? '🎉 ' : '🎲 ') + h(m.ten) + '</div>' +
+      '<div class="gia-trung">' + (m.gia ? h(m.gia) : (m.nhom || 'Món ngon hôm nay')) + (xong ? ' — Chốt đơn thôi!' : '') + '</div>';
+  }
+  function nhip() {
+    if (!$('khung-quay')) { dang_quay_so = false; return; }
+    buoc++;
+    if (buoc < tong_buoc) {
+      ve_o(chon_ngau_nhien(kq.ds), false);
+      var tre = 45 + Math.round(Math.pow(buoc / tong_buoc, 2.3) * 260);
+      setTimeout(nhip, tre);
+    } else {
+      dang_quay_so = false; mon_trung = cuoi;
+      khung.classList.remove('dang-quay'); khung.classList.add('trung');
+      ve_o(cuoi, true);
+      nutQ.disabled = false; nutQ.textContent = '🎲 Quay lại';
+      nutC.hidden = false;
+    }
+  }
+  nhip();
+}
 function hop_mon(m, i) {
   if (!s.toi && !s.khach) return hop_ten(function () { hop_mon(m, i); });
   dang_sua = { i: i == null ? -1 : i, tu_go: !m.mon || (i != null && !s.mon.some(function (x) { return x.ten === m.mon; })), d: { mon: m.mon || '', size: m.size || '', duong: m.duong || '', da: m.da || '', so_luong: m.so_luong || 1, ghi_chu: m.ghi_chu || '' } };
@@ -891,6 +973,9 @@ var VIEC = {
   'doi-cau': function () { doi_cau_vui(); },
   'lam-moi': function () { return lam_moi(true).then(function () { bao('Đã cập nhật đơn mới nhất'); }); },
   'mon-ngoai': function () { hop_mon({}); },
+  'quay-mon': function () { hop_quay_mon(); },
+  'bat-dau-quay': function () { chay_quay_mon(); },
+  'chot-mon-quay': function () { if (mon_trung) hop_mon({ mon: mon_trung.ten }); },
   'khong-uong': function () {
     var cu = (cua(s.toi).filter(function (d) { return d.loai === 'khong'; })[0] || {}).ghi_chu || '';
     var goi_y = ['Mới uống rồi', 'Đang giảm cân', 'Nghỉ phép', 'Đi ra ngoài'];
@@ -1041,6 +1126,13 @@ document.addEventListener('click', function (e) {
   else if (t.quan) hop_mo_dot(t.quan);
   else if (t.mon) hop_mon({ mon: t.mon });
   else if (t.giong) hop_mon(JSON.parse(t.giong));
+  else if (t.gia !== undefined) {
+    var parts = t.gia.split(',');
+    if ($('gia-tu')) $('gia-tu').value = +parts[0] || '';
+    if ($('gia-den')) $('gia-den').value = +parts[1] || '';
+    b.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.gia === t.gia); });
+    cap_nhat_dem_quay();
+  }
   else if (t.kieu !== undefined) {
     kieu_quan = t.kieu;
     b.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.kieu === t.kieu); });
