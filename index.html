@@ -818,29 +818,41 @@ function doc_menu(t) {
 }
 
 /* ---------- viec ---------- */
+var phien_ghi = 0, dang_ghi = 0;
 function luu_don(p, xong) {
   p.dot_id = s.song.dot.id; p.nguoi = s.toi;
   if (s.khach && !mon_toi().length) {
     p.khach_moi = 1; p.nguoi = ('Khách ' + ($('ten-khach') ? $('ten-khach').value.trim() : '')).trim();
   }
-  // Optimistic UI cho thanh vien da co ten: phan hoi tuc thi 0ms
+  // Optimistic UI cho thanh vien da co ten: phan hoi tuc thi 0ms, chong race condition voi lam_moi()
   var cu_don = null;
   if (!p.khach_moi && s.toi) {
+    var ver = ++phien_ghi; dang_ghi++;
     cu_don = s.song.don.slice();
     var khac = s.song.don.filter(function (d) { return d.nguoi !== s.toi; });
     var them = p.khong ? [{ nguoi: s.toi, loai: 'khong', mon: '', size: '', duong: '', da: '', so_luong: 0, ghi_chu: p.ghi_chu || '' }]
       : (p.mon || []).map(function (m) { return { nguoi: s.toi, loai: 'dat', mon: m.mon, size: m.size || '', duong: m.duong || '', da: m.da || '', so_luong: m.so_luong || 1, ghi_chu: m.ghi_chu || '' }; });
     s.song.don = khac.concat(them);
     dong_hop(); ve(); bao(xong);
+    try { nho('tai_cache', JSON.stringify({ song: s.song, nguoi: s.nguoi, quan: s.quan, mon: s.mon, link: s.link })); } catch (e) {}
     return goi('apiLuuDon', p).then(function (x) {
+      dang_ghi = Math.max(0, dang_ghi - 1);
+      if (ver !== phien_ghi) return;
       nhan_song(x); ve();
       try { nho('tai_cache', JSON.stringify({ song: s.song, nguoi: s.nguoi, quan: s.quan, mon: s.mon, link: s.link })); } catch (e) {}
     }).catch(function (er) {
+      dang_ghi = Math.max(0, dang_ghi - 1);
+      if (ver !== phien_ghi) return;
       s.song.don = cu_don; ve(); bao(loi_chu(er));
     });
   }
+  var ver2 = ++phien_ghi; dang_ghi++;
   return goi('apiLuuDon', p).then(function (x) {
-    if (s.khach) { s.toi = x.ten; nho('ten_khach', x.ten); } nhan_song(x); ve(); dong_hop(); bao(xong); });
+    dang_ghi = Math.max(0, dang_ghi - 1);
+    if (s.khach) { s.toi = x.ten; nho('ten_khach', x.ten); }
+    if (ver2 === phien_ghi) { nhan_song(x); ve(); }
+    dong_hop(); bao(xong);
+  }, function (er) { dang_ghi = Math.max(0, dang_ghi - 1); throw er; });
 }
 function mon_toi() { return cua(s.toi).filter(function (d) { return d.loai === 'dat'; }); }
 var VIEC = {
@@ -1053,11 +1065,13 @@ $('hop').addEventListener('close', function () { sau_ten = null; });
 var dang_lam_moi = false, luc_lam_moi = 0;
 function lam_moi(ep) {
   if (!ep && (document.hidden || !s.song)) return Promise.resolve();
-  if (dang_lam_moi) return Promise.resolve();
+  if (dang_lam_moi || dang_ghi > 0) return Promise.resolve();
   if (!ep && Date.now() - luc_lam_moi < 3000) return Promise.resolve();
   dang_lam_moi = true; luc_lam_moi = Date.now();
+  var moc = phien_ghi;
   return goi('apiSong').then(function (x) {
     dang_lam_moi = false;
+    if (dang_ghi > 0 || moc !== phien_ghi) return;
     var cu = s.song, a = JSON.stringify([cu.dot, cu.don]), b = JSON.stringify([x.dot, x.don]);
     nhan_song(x); if (a === b) return;
     try { nho('tai_cache', JSON.stringify({ song: s.song, nguoi: s.nguoi, quan: s.quan, mon: s.mon, link: s.link })); } catch (e) {}
