@@ -395,11 +395,11 @@ function ve_than() {
   ve_toi(); ve_menu(); ve_nhom();
 }
 function ve_toi() {
-  var mo = dang_mo(), ds = s.toi ? cua(s.toi) : [], khong = ds.some(function (d) { return d.loai === 'khong'; }), x = '';
-  ds = ds.filter(function (d) { return d.loai === 'dat'; });
+  var mo = dang_mo(), ds_goc = s.toi ? cua(s.toi) : [], khong_dong = ds_goc.filter(function (d) { return d.loai === 'khong'; })[0], khong = !!khong_dong, x = '';
+  var ds = ds_goc.filter(function (d) { return d.loai === 'dat'; });
   if (s.khach && !ds.length) x = mo ? '<h2>Mời bạn chọn nước</h2><p class="mo">Thích món nào cứ chạm vào món đó, ' + h(s.song.dot.nguoi_moi) + ' mời.</p>' : '<h2>Đợt này đã chốt</h2><p class="mo">Bạn nhắn ' + h(s.song.dot.nguoi_moi) + ' nếu vẫn muốn gọi thêm.</p>';
   else if (!s.toi) x = '<h2>Hôm nay uống gì nào?</h2><p class="mo" style="margin-bottom:12px">Chọn tên một lần, lần sau vào thẳng menu.</p><button class="nut" data-viec="doi-ten">Chọn tên</button>';
-  else if (khong) x = '<h2>Hôm nay bạn không uống, ví người mời xin cảm ơn</h2>' + (mo ? '<p class="mo">Lỡ thèm thì chọn món bên dưới, không ai cười đâu.</p>' : '');
+  else if (khong) x = '<h2>Hôm nay bạn không uống, ví người mời xin cảm ơn</h2>' + (khong_dong.ghi_chu ? '<p><b>Lý do:</b> ' + h(khong_dong.ghi_chu) + '</p>' : '') + (mo ? '<p class="mo">Lỡ thèm thì chọn món bên dưới, không ai cười đâu.</p><div class="hang" style="margin-top:10px"><button class="nut phu" data-viec="khong-uong">Sửa lý do</button></div>' : '');
   else if (ds.length) {
     x = '<h2>Món của bạn</h2>' + ds.map(function (d, i) {
       return '<div class="mon-toi"><button data-viec="sua" data-i="' + i + '"' + (mo ? '' : ' disabled') + '><b>' + d.so_luong + ' x ' + h(d.mon) + '</b><br><span class="mo">' + (h(mo_ta(d)) || (mo ? 'Bấm để chọn size, đường, đá' : 'Theo mặc định của quán')) + '</span></button>' +
@@ -452,7 +452,7 @@ function ve_nhom() {
   var d = s.song.dot, mo = dang_mo(), g = gop(), cho = con_cho(), tick = {}, tong = 0;
   try { tick = JSON.parse(nho('tick_' + d.id) || '{}'); } catch (e) {}
   g.forEach(function (x) { tong += x.sl; });
-  var khong = s.song.don.filter(function (x) { return x.loai === 'khong'; }).map(function (x) { return x.nguoi; });
+  var khong = s.song.don.filter(function (x) { return x.loai === 'khong'; }).map(function (x) { return x.nguoi + (x.ghi_chu ? ' (' + x.ghi_chu + ')' : ''); });
   var xong = g.filter(function (x) { return tick[x.k] === x.sl; }).length;
   var la_chu = la_chu_dot(d);
   var nut_chu = (mo ? '<button class="nut" data-viec="copy-moi">Copy lời mời nhóm</button><button class="nut phu" data-viec="copy-khach">Copy lời mời khách</button>' : '') +
@@ -667,7 +667,7 @@ function luu_don(p, xong) {
   if (!p.khach_moi && s.toi) {
     cu_don = s.song.don.slice();
     var khac = s.song.don.filter(function (d) { return d.nguoi !== s.toi; });
-    var them = p.khong ? [{ nguoi: s.toi, loai: 'khong', mon: '', size: '', duong: '', da: '', so_luong: 0, ghi_chu: '' }]
+    var them = p.khong ? [{ nguoi: s.toi, loai: 'khong', mon: '', size: '', duong: '', da: '', so_luong: 0, ghi_chu: p.ghi_chu || '' }]
       : (p.mon || []).map(function (m) { return { nguoi: s.toi, loai: 'dat', mon: m.mon, size: m.size || '', duong: m.duong || '', da: m.da || '', so_luong: m.so_luong || 1, ghi_chu: m.ghi_chu || '' }; });
     s.song.don = khac.concat(them);
     dong_hop(); ve(); bao(xong);
@@ -696,7 +696,15 @@ var VIEC = {
   'sua': function (b) { var i = +b.dataset.i; hop_mon(mon_toi()[i], i); },
   'xoa': function (b) { var ds = mon_toi(); ds.splice(+b.dataset.i, 1); return luu_don({ mon: ds }, 'Đã bỏ món, chia tay trong êm đẹp'); },
   'mon-ngoai': function () { hop_mon({}); },
-  'khong-uong': function () { return luu_don({ khong: 1 }, 'Đã ghi. Nước lọc muôn năm!'); },
+  'khong-uong': function () {
+    var cu = (cua(s.toi).filter(function (d) { return d.loai === 'khong'; })[0] || {}).ghi_chu || '';
+    var goi_y = ['Mới uống rồi', 'Đang giảm cân', 'Nghỉ phép', 'Đi ra ngoài'];
+    mo_hop('<h2 id="hop-ten">Hôm nay không uống</h2><p class="mo">Bạn có thể ghi lý do cho cả nhóm biết, hoặc để trống bấm xác nhận luôn.</p>' +
+      '<label for="ly-do-khong">Lý do (không bắt buộc)</label><input type="text" id="ly-do-khong" maxlength="120" value="' + h(cu) + '" placeholder="Vd: mới uống rồi, đang giảm cân…">' +
+      '<div class="ds-tpl" style="margin-top:10px">' + goi_y.map(function (g) { return '<button type="button" data-lydo="' + h(g) + '">' + h(g) + '</button>'; }).join('') + '</div>' +
+      '<p class="loi" id="loi" hidden></p><div class="chan"><button class="nut phu" id="dong-hop">Hủy</button><button class="nut" data-viec="luu-khong">Xác nhận không uống</button></div>');
+  },
+  'luu-khong': function () { return luu_don({ khong: 1, ghi_chu: ($('ly-do-khong') ? $('ly-do-khong').value.trim() : '') }, 'Đã ghi. Nước lọc muôn năm!'); },
   'nhu-truoc': function () {
     return goi('apiDonTruoc', { nguoi: s.toi, quan_id: s.song.dot.quan_id, dot_id: s.song.dot.id }).then(function (ds) {
       if (!ds.length) return bao('Bạn chưa đặt ở quán này lần nào');
@@ -824,6 +832,9 @@ document.addEventListener('click', function (e) {
   else if (t.quan) hop_mo_dot(t.quan);
   else if (t.mon) hop_mon({ mon: t.mon });
   else if (t.giong) hop_mon(JSON.parse(t.giong));
+  else if (t.lydo !== undefined) {
+    if ($('ly-do-khong')) { $('ly-do-khong').value = t.lydo; $('ly-do-khong').focus(); }
+  }
   else if (t.tpl !== undefined) {
     tpl_chon = random_tpl(t.tpl);
     b.parentElement.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.tpl === t.tpl); });
