@@ -265,9 +265,67 @@ var CAU_TRONG = [
   ['Ly thì có, nước thì chưa', 'Cả nhóm đang giả vờ tập trung làm việc, chờ một người lên tiếng.'],
   ['Khát mà ngại nói', 'Chỉ cần một người mời, mười lăm người vui.'],
   ['Hôm nay ai là người hùng?', 'Người hùng không mặc áo choàng, người hùng mở đợt đặt nước.'],
-  ['Deadline thì nhiều, trà sữa thì không', 'Có người mời là tinh thần cả nhóm lên ngay.']
+  ['Deadline thì nhiều, trà sữa thì không', 'Có người mời là tinh thần cả nhóm lên ngay.'],
+  ['Bug chưa fix xong, cổ họng đã khô', 'Nạp một ly nước mát rồi chiến tiếp với đời nào cả nhà.'],
+  ['3 giờ chiều — khung giờ tụt đường huyết', 'Một ly trà sữa lúc này cứu rỗi năng suất cả buổi chiều.'],
+  ['Cuộc thi chịu khát toàn phòng', 'Ai chịu hết nổi thì bấm nút mở đợt trước đi nha.'],
+  ['Đừng để ví tiền cô đơn', 'Tiền mất có thể kiếm lại, nhưng chiều nay không uống thì tiếc lắm.'],
+  ['Cả phòng đang nhìn nhau đầy ẩn ý', 'Không ai nói ra nhưng trong đầu ai cũng đang hiện hình ly trà sữa.'],
+  ['Chưa có ai mở bát hôm nay', 'Người mở đợt đầu tiên auto được cả phòng yêu quý hết tuần.']
 ];
-var cau_trong = CAU_TRONG[Math.floor(Math.random() * CAU_TRONG.length)];
+var CAU_CHUA_CHON = [
+  'Ly của bạn vẫn đang trống trơn',
+  'Hôm nay nạp đường hay nạp caffeine nào?',
+  'Người ta mời rồi, ngại gì mà không chọn!',
+  'Chưa chọn là lát nữa ngồi nhìn đồng nghiệp hút rột rột đó',
+  'Fix bug cần não, mà não thì cần trà sữa',
+  'Một ly nước mát, xua tan 99 chiếc deadline',
+  'Chọn nhanh kẻo hết giờ chốt đơn nha bạn ơi',
+  'Đừng đắn đo nữa, chọn đại một ly cho đời thêm vui'
+];
+var CAU_KHONG_UONG = [
+  'Hôm nay bạn không uống, ví người mời xin cảm ơn',
+  'Đỉnh cao nghị lực! Đề nghị cả phòng vỗ tay khen thưởng',
+  'Hôm nay tu tâm dưỡng tính, trung thành với nước lọc',
+  'Nhịn được hôm nay là thắng bản thân 1-0 rồi đó',
+  'Ghi nhận không uống — lát nữa nước tới cấm xin hút ké nha'
+];
+var CAU_CHUA_AI_DAT = [
+  'Chưa ai gọi gì, chắc còn đang ngại.',
+  'Cả phòng đang giả vờ bận, cần một người tiên phong mở hàng!',
+  'Chưa có ly nào — chắc mọi người đang phân vân giữa ít đá và không đá.',
+  'Đang im ắng quá, ai bấm chọn món đầu tiên lấy vía đi!'
+];
+var CAU_LUU_MON = [
+  'Ghi sổ rồi, ngồi chờ nước tới thôi',
+  'Chốt kèo! Lát nữa chỉ việc hút rột rột',
+  'Đã lưu món, làm việc tiếp cho mau tới giờ uống',
+  'Nhận đơn! Cầu mong shipper giao nhanh kẻo tan đá',
+  'Đã ghi nhận, nhớ uống hết đừng bỏ topping nha'
+];
+var CAU_BO_MON = [
+  'Đã bỏ món, chia tay trong êm đẹp',
+  'Hủy kèo phút 89, ví người mời thở phào',
+  'Đã rút đơn, đổi ý nhớ chọn lại sớm nha'
+];
+var CAU_XA_STRESS = [
+  '💡 Sự thật: 70% cơ thể là nước, 30% còn lại là trà sữa full topping.',
+  '💡 Đừng trì hoãn chuyện đặt nước, hãy trì hoãn chuyện giảm cân sang ngày mai.',
+  '💡 Code chạy hay không chưa biết, nhưng có ly nước đặt cạnh bàn là thấy yên tâm hẳn.',
+  '💡 Uống nước có đường không làm bạn mập, nó chỉ làm bạn dễ thương hơn theo chiều ngang.',
+  '💡 Hạnh phúc đơn giản là vừa đóng được một task, vừa nghe tiếng shipper gọi xuống lấy nước.',
+  '💡 Nghiên cứu của viện "Tự Nghĩ Ra": uống trà sữa chiều giúp giảm 80% muốn đập bàn phím.',
+  '💡 Nếu hôm nay thấy mệt, chứng tỏ bạn đang thiếu một ly nước mát (không phải thiếu ngủ đâu).',
+  '💡 Tiền bạc là phù du, trà sữa chiều nay mới là chân ái.',
+  '💡 Chọn 30% đường cho đỡ áy náy, rồi gọi thêm 2 phần trân châu cho cân bằng cuộc sống.',
+  '💡 Cuộc sống có hai loại người: người đang uống trà sữa và người sắp đặt trà sữa.'
+];
+function chon_ngau_nhien(ds) { return ds[Math.floor(Math.random() * ds.length)]; }
+var cau_trong = chon_ngau_nhien(CAU_TRONG);
+var cau_chua_chon = chon_ngau_nhien(CAU_CHUA_CHON);
+var cau_khong_uong = chon_ngau_nhien(CAU_KHONG_UONG);
+var cau_chua_ai_dat = chon_ngau_nhien(CAU_CHUA_AI_DAT);
+var cau_vui = chon_ngau_nhien(CAU_XA_STRESS);
 var TPL_NHOM = [
   { id: '', ten: 'Mặc định', ds: [] },
   { id: 'sn', ten: '🎂 Sinh nhật', ds: [
@@ -401,15 +459,16 @@ function ve_toi() {
   var ds = ds_goc.filter(function (d) { return d.loai === 'dat'; });
   if (s.khach && !ds.length) x = mo ? '<h2>Mời bạn chọn nước</h2><p class="mo">Thích món nào cứ chạm vào món đó, ' + h(s.song.dot.nguoi_moi) + ' mời.</p>' : '<h2>Đợt này đã chốt</h2><p class="mo">Bạn nhắn ' + h(s.song.dot.nguoi_moi) + ' nếu vẫn muốn gọi thêm.</p>';
   else if (!s.toi) x = '<h2>Hôm nay uống gì nào?</h2><p class="mo" style="margin-bottom:12px">Chọn tên một lần, lần sau vào thẳng menu.</p><button class="nut" data-viec="doi-ten">Chọn tên</button>';
-  else if (khong) x = '<h2>Hôm nay bạn không uống, ví người mời xin cảm ơn</h2>' + (khong_dong.ghi_chu ? '<p><b>Lý do:</b> ' + h(khong_dong.ghi_chu) + '</p>' : '') + (mo ? '<p class="mo">Lỡ thèm thì chọn món bên dưới, không ai cười đâu.</p><div class="hang" style="margin-top:10px"><button class="nut phu" data-viec="khong-uong">Sửa lý do</button></div>' : '');
+  else if (khong) x = '<h2>' + h(cau_khong_uong) + '</h2>' + (khong_dong.ghi_chu ? '<p><b>Lý do:</b> ' + h(khong_dong.ghi_chu) + '</p>' : '') + (mo ? '<p class="mo">Lỡ thèm thì chọn món bên dưới, không ai cười đâu.</p><div class="hang" style="margin-top:10px"><button class="nut phu" data-viec="khong-uong">Sửa lý do</button></div>' : '');
   else if (ds.length) {
     x = '<h2>Món của bạn</h2>' + ds.map(function (d, i) {
       return '<div class="mon-toi"><button data-viec="sua" data-i="' + i + '"' + (mo ? '' : ' disabled') + '><b>' + d.so_luong + ' x ' + h(d.mon) + '</b><br><span class="mo">' + (h(mo_ta(d)) || (mo ? 'Bấm để chọn size, đường, đá' : 'Theo mặc định của quán')) + '</span></button>' +
         (mo ? '<button class="xoa" data-viec="xoa" data-i="' + i + '" aria-label="Bỏ ' + h(d.mon) + '">Bỏ</button>' : '') + '</div>';
     }).join('');
-  } else x = mo ? '<h2>Ly của bạn vẫn đang trống trơn</h2>' : '<h2>Bạn không có món trong đợt này</h2><p class="mo">Đợt đã chốt. Cần thêm món thì nhờ ' + h(s.song.dot.nguoi_moi) + ' mở thêm giờ.</p>';
+  } else x = mo ? '<h2>' + h(cau_chua_chon) + '</h2>' : '<h2>Bạn không có món trong đợt này</h2><p class="mo">Đợt đã chốt. Cần thêm món thì nhờ ' + h(s.song.dot.nguoi_moi) + ' mở thêm giờ.</p>';
   if ((s.toi || s.khach) && mo) x += '<div class="hang" style="margin-top:12px">' + (ds.length || s.khach ? '' : '<button class="nut chanh" data-viec="nhu-truoc">Đặt lại như lần trước</button>') +
     (s.mon.length ? '<button class="nut phu" data-viec="mon-ngoai">Tự gõ món</button>' : '') + (ds.length || khong || s.khach ? '' : '<button class="nut phu" data-viec="khong-uong">Hôm nay không uống</button>') + '</div>';
+  x += '<p class="mo" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--vien);display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="cau-vui">' + h(cau_vui) + '</span><button type="button" data-viec="doi-cau" title="Đổi câu khác" style="flex:none;padding:4px 8px;border-radius:8px;background:var(--la-nhat);font-size:13px">🎲</button></p>';
   $('mon-toi').innerHTML = x;
 }
 /** Quan khong co menu san: xem menu o link quan roi ghi ten mon, giong file cu. */
@@ -464,7 +523,7 @@ function ve_nhom() {
     (g.length ? '<p class="mo" style="margin-bottom:10px">Nhập vào app xong món nào thì tick món đó. Đã nhập ' + xong + '/' + g.length + ' dòng.</p>' + g.map(function (x) {
       var da = tick[x.k] === x.sl;
       return '<label class="dong' + (da ? ' xong' : '') + '"><input type="checkbox" data-tick="' + h(x.k) + '" data-sl="' + x.sl + '"' + (da ? ' checked' : '') + '><span class="sl">' + x.sl + ' x</span><span class="noi"><b>' + h(x.mon) + '</b>' + (x.ta ? '<br>' + h(x.ta) : '') + '<br><span class="mo">' + h(x.ai.join(', ')) + '</span></span></label>';
-    }).join('') : '<p class="mo">Chưa ai gọi gì, chắc còn đang ngại.</p>') +
+    }).join('') : '<p class="mo">' + h(cau_chua_ai_dat) + '</p>') +
     '<div class="hang" style="margin-top:14px">' + (g.length ? '<button class="nut" data-viec="copy-don">Copy đơn</button>' : '') +
     (d.url ? '<a class="nut phu" style="text-decoration:none" target="_blank" rel="noopener" href="' + h(d.url) + '">Mở trang quán</a>' : '') + '</div></div>' +
     '<div><div class="the"><h2>' + (cho.length ? 'Còn ' + cho.length + ' người đang phân vân' : 'Đủ mặt anh tài, đặt thôi!') + '</h2>' +
@@ -718,7 +777,12 @@ var VIEC = {
     return goi('apiThemNguoi', { ten: $('ten-moi').value }).then(function (t) { if (s.nguoi.indexOf(t) < 0) s.nguoi.push(t); chon_ten(t); });
   },
   'sua': function (b) { var i = +b.dataset.i; hop_mon(mon_toi()[i], i); },
-  'xoa': function (b) { var ds = mon_toi(); ds.splice(+b.dataset.i, 1); return luu_don({ mon: ds }, 'Đã bỏ món, chia tay trong êm đẹp'); },
+  'xoa': function (b) { var ds = mon_toi(); ds.splice(+b.dataset.i, 1); return luu_don({ mon: ds }, chon_ngau_nhien(CAU_BO_MON)); },
+  'doi-cau': function () {
+    var khac = CAU_XA_STRESS.filter(function (c) { return c !== cau_vui; });
+    cau_vui = chon_ngau_nhien(khac.length ? khac : CAU_XA_STRESS);
+    if ($('cau-vui')) $('cau-vui').textContent = cau_vui;
+  },
   'mon-ngoai': function () { hop_mon({}); },
   'khong-uong': function () {
     var cu = (cua(s.toi).filter(function (d) { return d.loai === 'khong'; })[0] || {}).ghi_chu || '';
@@ -744,7 +808,7 @@ var VIEC = {
     d.ghi_chu = $('ghi-chu').value.trim();
     if (!d.mon) throw new Error('Hãy nhập tên món.');
     if (dang_sua.i >= 0) ds[dang_sua.i] = d; else ds.push(d);
-    return luu_don({ mon: ds }, 'Ghi sổ rồi, ngồi chờ nước tới thôi').then(function () { $('o-tim').value = ''; ve_menu(); });
+    return luu_don({ mon: ds }, chon_ngau_nhien(CAU_LUU_MON)).then(function () { $('o-tim').value = ''; ve_menu(); });
   },
   'mo-dot': function () { hop_quan(); },
   'lay-menu': function () { if (!$('hop').open) hop_gui(); xin_menu(quan_hien()); },
