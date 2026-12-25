@@ -2146,6 +2146,14 @@ new Promise(function (ok) {
   }
   doi_gio();
 
+  function vung_na() {
+    var W = window.innerWidth, H = window.innerHeight;
+    var nr = na_rect || (naWrap && !naWrap.hidden ? naWrap.getBoundingClientRect() : null);
+    var trai = nr ? Math.min(nr.left - 36, W - 260) : (W - 260);
+    var cao = nr ? Math.max(260, (H - nr.top) + 60) : 280;
+    return { trai: Math.max(120, trai), maxX: Math.max(40, trai - 96), cao: cao };
+  }
+
   function can_bong() {
     if (bong.hidden) return;
     var bw = bong.offsetWidth || 160, lech = 0;
@@ -2156,9 +2164,11 @@ new Promise(function (ok) {
       if (traiP < minL) lech = minL - traiP;
       else if (traiP + bw > maxR) lech = maxR - (traiP + bw);
     } else {
+      var vn = vung_na();
       var cx = x + 48, trai = cx - bw / 2;
+      var maxR2 = y < vn.cao ? (vn.trai - 6) : (window.innerWidth - 8);
       if (trai < 8) lech = 8 - trai;
-      else if (trai + bw > window.innerWidth - 8) lech = (window.innerWidth - 8) - (trai + bw);
+      else if (trai + bw > maxR2) lech = maxR2 - (trai + bw);
     }
     bong.style.setProperty('--lech', lech.toFixed(1) + 'px');
   }
@@ -2233,29 +2243,33 @@ new Promise(function (ok) {
   });
 
   function bat_dau_tron(canh_ra) {
-    var W = window.innerWidth;
-    var cr = canh_ra || (x < W * 0.45 ? 'trai' : 'phai');
+    // Luon thoat ve mep trai de khong bao gio di ngang qua khu vuc na ban
+    var cr = canh_ra || 'trai';
     san = null; vx_nhay = 0; vy = 0; nghi = 0; chay_nhanh = 0; don_chuoi = 0;
     huong = cr === 'trai' ? -1 : 1;
     tron = { pha: 'ra', canh_ra: cr, canh: '', t: 0, stay: 4.8, dur: 0.55, sx: 0, sy: 0, tx: 0, ty: 0, da_noi: false };
     if (Math.random() < 0.55) noi(CAU_DI_TRON[Math.floor(Math.random() * CAU_DI_TRON.length)], 3200, true);
   }
   function chon_goc_lo(W, H, canh_ra) {
-    var ds = ['trai', 'phai', 'tren', 'duoi'].filter(function (c) { return c !== canh_ra; });
+    var vn = vung_na();
+    var minPyPhai = Math.max(vn.cao + 20, 290);
+    var ds = ['trai', 'tren', 'duoi'];
+    if (minPyPhai < H - 170) ds.push('phai');
+    ds = ds.filter(function (c) { return c !== canh_ra; });
     var c = ds[Math.floor(Math.random() * ds.length)];
     tron.canh = c;
     if (c === 'trai') {
       var py1 = Math.round(95 + Math.random() * Math.max(80, H - 300));
       tron.sx = -104; tron.sy = py1; tron.tx = -22; tron.ty = py1;
     } else if (c === 'phai') {
-      var minPy = Math.min(Math.max(120, H - 220), 290);
-      var py2 = Math.round(minPy + Math.random() * Math.max(40, H - minPy - 180));
+      var py2 = Math.round(minPyPhai + Math.random() * Math.max(24, H - minPyPhai - 170));
       tron.sx = W + 10; tron.sy = py2; tron.tx = W - 70; tron.ty = py2;
     } else if (c === 'tren') {
       var px1 = Math.round(70 + Math.random() * Math.max(80, W - 260));
       tron.sx = px1; tron.sy = H + 12; tron.tx = px1; tron.ty = H - 62;
     } else {
-      var px2 = Math.round(50 + Math.random() * Math.max(80, W - 340));
+      var maxDuoi = Math.max(48, vn.maxX - 32);
+      var px2 = Math.round(36 + Math.random() * Math.max(12, maxDuoi - 36));
       tron.sx = px2; tron.sy = -98; tron.tx = px2; tron.ty = -28;
     }
   }
@@ -2297,9 +2311,10 @@ new Promise(function (ok) {
       if (nhomR && nhomEl.contains(el) && (r.top < nhomR.top - 2 || r.top > nhomR.bottom - 20)) continue;
       var left = Math.max(10, r.left);
       var right = Math.min(W - 18, r.right);
-      if (nr && r.top > nr.top - 78 && r.top < nr.bottom + 20) {
-        if (left < nr.left - 24 && right > nr.left - 24) right = nr.left - 24;
-        else if (left >= nr.left - 24) continue;
+      var vnB = vung_na();
+      if (r.top > H - vnB.cao) {
+        if (left < vnB.trai - 12 && right > vnB.trai - 12) right = vnB.trai - 12;
+        else if (left >= vnB.trai - 12) continue;
       }
       if (right - left < 44) continue;
       kq.push({ el: el, left: left, right: right, y: Math.max(18, H - r.top - 16), top: r.top });
@@ -2426,7 +2441,7 @@ new Promise(function (ok) {
       ung.push({ b: b, tx: tx, ty: b.y, w: diem });
     }
     if (san && !ne_ban && Math.random() < 0.22) {
-      var floorMaxX = Math.max(80, window.innerWidth - 260);
+      var floorMaxX = vung_na().maxX + 48;
       var fx = Math.max(48, Math.min(floorMaxX, cx + (Math.random() * 2 - 1) * 260));
       ung.push({ b: null, tx: fx, ty: 0, w: 1.1 });
     }
@@ -2815,7 +2830,8 @@ new Promise(function (ok) {
     var dt = Math.min(0.05, (now - cu) / 1000);
     cu = now;
     var H = window.innerHeight, W = window.innerWidth;
-    var maxX = Math.max(60, W - (an ? 104 : 250));
+    var vnNow = vung_na();
+    var maxX = vnNow.maxX, naCao = vnNow.cao;
     var maxX_cao = Math.max(60, W - 104);
     if (!giam_cd) {
       if (ban_bac || now - luc_quet_bac > 450) quet_bac();
@@ -2905,8 +2921,8 @@ new Promise(function (ok) {
           } else {
             san.left = Math.max(10, sr.left);
             san.right = Math.min(W - 18, sr.right);
-            if (na_rect && sr.top > na_rect.top - 78 && sr.top < na_rect.bottom + 20 && san.right > na_rect.left - 24) {
-              san.right = na_rect.left - 24;
+            if (sr.top > H - naCao && san.right > vnNow.trai - 12) {
+              san.right = vnNow.trai - 12;
             }
             if (san.right - san.left < 36) {
               san = null; vy = -20; vx_nhay = 0;
@@ -2978,7 +2994,7 @@ new Promise(function (ok) {
         if (!mode3d) than.textContent = '🐒';
         if (!tren_san && vx_nhay !== 0) {
           x += vx_nhay * dt;
-          var limX = y >= 220 ? maxX_cao : maxX;
+          var limX = y >= naCao ? maxX_cao : maxX;
           if (x <= 4) { x = 4; vx_nhay = Math.abs(vx_nhay) * 0.35; huong = 1; }
           else if (x >= limX) { x = limX; vx_nhay = -Math.abs(vx_nhay) * 0.35; huong = -1; }
         } else if (san) {
@@ -2996,12 +3012,18 @@ new Promise(function (ok) {
           }
         } else {
           x += huong * v * dt;
-          var limX2 = y >= 220 ? maxX_cao : maxX;
+          var limX2 = y >= naCao ? maxX_cao : maxX;
           if (x <= 4) { x = 4; huong = 1; }
           else if (x >= limX2) { x = limX2; huong = -1; }
           else if (tren_san && Math.random() < 0.004) nghi = 1.6 + Math.random() * 1.8;
           else if (tren_san && Math.random() < 0.003) huong = -huong;
         }
+      }
+      // Dam bao khi rot tu tren cao xuong vung thap khong bao gio lot vao o na ban
+      if (y < naCao && x > maxX) {
+        x = maxX;
+        if (vx_nhay > 0) vx_nhay = -Math.abs(vx_nhay) * 0.35;
+        huong = -1;
       }
 
       // Tu dong nhay parkour len cac element HTML cua trang & di xuyen man hinh choi tron tim
