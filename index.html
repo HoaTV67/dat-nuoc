@@ -1994,6 +1994,15 @@ new Promise(function (ok) {
     'Zzz… xin thêm ly trà đá tiêu cơm cái coi… 🧊💤',
     'Ngủ cũng không yên với mấy người rảnh quá mà!! 😴'
   ];
+  var CAU_LEO = [
+    'Leo lên đây cho khó bắn chơi! 🐒⬆️',
+    'Đứng trên này đố bắn trúng tui! 😜🎯',
+    'Parkour đỉnh cao, né chuối chuyên nghiệp! 🤸‍♂️',
+    'Ngồi đây hóng trà sữa cho mát! 🧋👀',
+    'Lên tầng trên trốn deadline thôi! 🚀',
+    'Trên cao gió mát quá, bắn thử coi tới hông! 😏',
+    'Nhảy qua thẻ món luôn, bắt tui đi! 🐒✨'
+  ];
   var giam_cd = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wrap = document.createElement('div');
   wrap.className = 'khi-khung';
@@ -2016,7 +2025,8 @@ new Promise(function (ok) {
   document.body.appendChild(naWrap);
   var naNut = $('na-nut'), naGoi = $('na-goi'), naDem = $('na-dem'), naBxh = $('na-bxh'), naCtx = naCv.getContext('2d');
   var pet = $('khi-pet'), cv = $('khi-canvas'), than = $('khi-than'), bong = $('khi-bong'), chu = $('khi-chu'), nutAn = $('khi-an');
-  var x = 24, y = 0, vy = 0, huong = 1, toc = 54, nghi = 0, chay_nhanh = 0, don_chuoi = 0, lon_vong = 0, combo_nhay = 0, max_y = 0, te = 0, ngu_no = 0, so_chuoi = 0, tong_chuoi = 0, da_nay = false, bi_ban = false, da_click = false, tm_noi = null, tm_goi_y = null, pha = 0, cu = performance.now(), an = false;
+  var x = 24, y = 0, vy = 0, vx_nhay = 0, huong = 1, toc = 54, nghi = 0, chay_nhanh = 0, don_chuoi = 0, lon_vong = 0, combo_nhay = 0, max_y = 0, te = 0, ngu_no = 0, so_chuoi = 0, tong_chuoi = 0, da_nay = false, bi_ban = false, da_click = false, tm_noi = null, tm_goi_y = null, pha = 0, cu = performance.now(), an = false;
+  var san = null, ds_bac = [], luc_quet_bac = 0, ban_bac = true, xuyen_san = 0, bo_qua_el = null, hen_nhay = 2.2, ne_cd = 0, bui = [], na_rect = null;
   var mode3d = null;
   var na_keo = false, na_ox = 0, na_oy = 0, na_px = 0, na_py = 0, dan = [], no_pop = [], gio_ban = 0, da_ban = false;
   var khi_sid = 'k' + Math.random().toString(36).slice(2, 10), dang_sync_khi = false;
@@ -2082,10 +2092,106 @@ new Promise(function (ok) {
   nutAn.addEventListener('click', function (e) { e.stopPropagation(); an = true; wrap.hidden = true; naWrap.hidden = true; naCv.hidden = true; if (tm_goi_y) clearTimeout(tm_goi_y); });
   window.addEventListener('dn-nuoc-toi', function () {
     if (an) return;
-    ngu_no = 0; te = 0; nghi = 0; bi_ban = true;
+    ngu_no = 0; te = 0; nghi = 0; bi_ban = true; san = null; vx_nhay = 0;
     vy = Math.max(vy, 360); lon_vong += Math.PI * 4; chay_nhanh = 2.6;
     noi('Nước tới rồi bà con ơi!! Dô dô!! 🛵🧋🎉', 4000);
   });
+
+  var BAC_SEL = '.mon, .the, .hop-vui, #o-tim, .vien, .hop-tai, .nut-dau';
+  function quet_bac() {
+    var H = window.innerHeight, W = window.innerWidth;
+    var nr = naWrap && !naWrap.hidden ? naWrap.getBoundingClientRect() : null;
+    na_rect = nr;
+    var nhomEl = $('nhom'), nhomR = (nhomEl && !nhomEl.hidden) ? nhomEl.getBoundingClientRect() : null;
+    var kq = [];
+    var els = document.querySelectorAll(BAC_SEL);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.offsetParent === null || el.closest('dialog')) continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 46 || r.height < 22) continue;
+      if (r.top < 140 || r.top > H - 52) continue;
+      if (nhomR && nhomEl.contains(el) && (r.top < nhomR.top - 2 || r.top > nhomR.bottom - 20)) continue;
+      var left = Math.max(10, r.left);
+      var right = Math.min(W - 18, r.right);
+      if (nr && r.top > nr.top - 78 && r.top < nr.bottom + 20) {
+        if (left < nr.left - 24 && right > nr.left - 24) right = nr.left - 24;
+        else if (left >= nr.left - 24) continue;
+      }
+      if (right - left < 44) continue;
+      kq.push({ el: el, left: left, right: right, y: Math.max(18, H - r.top - 16), top: r.top });
+    }
+    kq.sort(function (a, b) { return b.y - a.y; });
+    ds_bac = kq;
+    luc_quet_bac = performance.now();
+    ban_bac = false;
+  }
+  window.addEventListener('scroll', function () { ban_bac = true; }, { passive: true });
+  window.addEventListener('resize', function () { ban_bac = true; }, { passive: true });
+  if ($('nhom')) $('nhom').addEventListener('scroll', function () { ban_bac = true; }, { passive: true });
+
+  function tao_bui(cx, cy, n) {
+    for (var i = 0; i < (n || 5); i++) {
+      var a = Math.PI + (Math.random() - 0.5) * 1.4;
+      bui.push({ x: cx + (Math.random() - 0.5) * 18, y: cy, vx: Math.cos(a) * (35 + Math.random() * 55), vy: -15 - Math.random() * 45, r: 3 + Math.random() * 3.5, t: 0.36 });
+    }
+  }
+  function nhay_len_bac(ne_ban, tranh_x) {
+    if (ban_bac || performance.now() - luc_quet_bac > 450) quet_bac();
+    var cx = x + 48, H = window.innerHeight, tran = Math.max(120, H - 135);
+    var ung = [];
+    for (var i = 0; i < ds_bac.length; i++) {
+      var b = ds_bac[i];
+      if (san && b.el === san.el) continue;
+      if (b.y > tran - 16) continue;
+      var pad = Math.min(26, (b.right - b.left) * 0.25);
+      var tx = b.left + pad + Math.random() * Math.max(1, (b.right - b.left) - pad * 2);
+      var dx = tx - cx, dy = b.y - y;
+      if (Math.abs(dx) > 440 || dy > 340) continue;
+      if (Math.abs(dx) < 28 && Math.abs(dy) < 28) continue;
+      if (ne_ban && Math.abs(dy) < 55 && Math.abs(dx) < 110) continue;
+      var diem = 1;
+      if (dy > 20) diem += 1.6;
+      if (Math.abs(dx) < 250) diem += 0.8;
+      if (ne_ban && tranh_x != null && (tx - tranh_x) * (cx - tranh_x) >= 0) diem += 1.4;
+      ung.push({ b: b, tx: tx, ty: b.y, w: diem });
+    }
+    if (san && !ne_ban && Math.random() < 0.22) {
+      var floorMaxX = Math.max(80, window.innerWidth - 260);
+      var fx = Math.max(48, Math.min(floorMaxX, cx + (Math.random() * 2 - 1) * 260));
+      ung.push({ b: null, tx: fx, ty: 0, w: 1.1 });
+    }
+    if (!ung.length) return false;
+    var tongW = 0;
+    for (var j = 0; j < ung.length; j++) tongW += ung[j].w;
+    var r = Math.random() * tongW, chon = ung[0];
+    for (var k = 0; k < ung.length; k++) { r -= ung[k].w; if (r <= 0) { chon = ung[k]; break; } }
+
+    var g = 920;
+    var cao_them = chon.ty < y ? (24 + Math.random() * 20) : (48 + Math.random() * 44);
+    var peak = Math.min(tran, Math.max(y, chon.ty) + cao_them);
+    var vy0 = Math.sqrt(2 * g * Math.max(24, peak - y));
+    var t_up = vy0 / g;
+    var t_down = Math.sqrt(2 * Math.max(8, peak - chon.ty) / g);
+    var T = Math.max(0.22, t_up + t_down);
+    var vx0 = (chon.tx - cx) / T;
+    if (Math.abs(vx0) > 460) vx0 = (vx0 >= 0 ? 1 : -1) * 460;
+
+    tao_bui(cx, H - 16 - y, 5);
+    bo_qua_el = san ? san.el : null;
+    xuyen_san = chon.b === null ? (T + 0.1) : (bo_qua_el ? 0.95 : 0);
+    san = null;
+    nghi = 0;
+    max_y = y;
+    combo_nhay = 0;
+    da_nay = false;
+    bi_ban = false;
+    vy = vy0;
+    vx_nhay = vx0;
+    huong = vx0 >= 0 ? 1 : -1;
+    if (Math.abs(chon.ty - y) > 110 && Math.random() < 0.45) lon_vong += Math.PI * 2;
+    return true;
+  }
 
   function luc_na() {
     // Tu dong can luc theo chieu rong man hinh de keo max ~105px la ban toi tan mep ben kia
@@ -2142,13 +2248,15 @@ new Promise(function (ok) {
       noi(CAU_NGU_MO[Math.floor(Math.random() * CAU_NGU_MO.length)], 2300);
       return;
     }
-    if (y > 0) {
+    var tren_san_click = (y === 0 || san !== null) && vy === 0;
+    if (!tren_san_click) {
       combo_nhay++;
       vy = Math.max(vy, 0) + 240 + Math.min(260, combo_nhay * 45);
       lon_vong += Math.PI * 2;
       noi(CAU_BAY[Math.floor(Math.random() * CAU_BAY.length)], 2200);
     } else {
-      combo_nhay = 1; max_y = 0; da_nay = false; bi_ban = false; te = 0;
+      combo_nhay = 1; max_y = y; da_nay = false; bi_ban = false; te = 0;
+      san = null; vx_nhay = 0;
       vy = 300 + Math.random() * 60;
       if (Math.random() < 0.5) lon_vong = Math.PI * 2;
       noi(CAU_KHI[Math.floor(Math.random() * CAU_KHI.length)], 2400);
@@ -2326,41 +2434,140 @@ new Promise(function (ok) {
     if (an) return;
     var dt = Math.min(0.05, (now - cu) / 1000);
     cu = now;
-    var maxX = Math.max(60, window.innerWidth - (an ? 104 : 250));
+    var H = window.innerHeight, W = window.innerWidth;
+    var maxX = Math.max(60, W - (an ? 104 : 250));
+    var maxX_cao = Math.max(60, W - 104);
     if (!giam_cd) {
+      if (ban_bac || now - luc_quet_bac > 450) quet_bac();
       if (chay_nhanh > 0) chay_nhanh = Math.max(0, chay_nhanh - dt);
       if (don_chuoi > 0) don_chuoi = Math.max(0, don_chuoi - dt);
-      if (ngu_no > 0 && y === 0) {
+      if (xuyen_san > 0) xuyen_san = Math.max(0, xuyen_san - dt);
+      if (ne_cd > 0) ne_cd = Math.max(0, ne_cd - dt);
+
+      // Dong bo toa do khi dang dung tren element HTML (ke ca luc nguoi dung cuon trang)
+      if (san) {
+        if (!san.el || !san.el.isConnected || san.el.offsetParent === null) {
+          san = null; vy = -20; vx_nhay = 0;
+        } else {
+          var sr = san.el.getBoundingClientRect();
+          var nhomEl = $('nhom'), nhomR = (nhomEl && !nhomEl.hidden) ? nhomEl.getBoundingClientRect() : null;
+          var ngoai_nhom = nhomR && nhomEl.contains(san.el) && (sr.top < nhomR.top - 2 || sr.top > nhomR.bottom - 20);
+          if (sr.width < 40 || sr.top < 115 || sr.top > H - 40 || ngoai_nhom) {
+            san = null; vy = -20; vx_nhay = 0;
+          } else {
+            san.left = Math.max(10, sr.left);
+            san.right = Math.min(W - 18, sr.right);
+            if (na_rect && sr.top > na_rect.top - 78 && sr.top < na_rect.bottom + 20 && san.right > na_rect.left - 24) {
+              san.right = na_rect.left - 24;
+            }
+            if (san.right - san.left < 36) {
+              san = null; vy = -20; vx_nhay = 0;
+            } else {
+              san.y = Math.max(18, H - sr.top - 16);
+              y = san.y;
+            }
+          }
+        }
+      }
+
+      var tren_san = (y === 0 || san !== null) && vy === 0;
+      var v = toc * (don_chuoi > 0 ? 3.1 : (chay_nhanh > 0 ? 2.4 : 1));
+      if (ngu_no > 0 && tren_san) {
         ngu_no = Math.max(0, ngu_no - dt);
         if (!mode3d) than.textContent = '😴';
         if (ngu_no === 0) {
           so_chuoi = 0;
           noi('Ngủ đã quá! Giờ chạy tiếp đây! 🐒✨', 2200);
         }
-      } else if (te > 0 && y === 0) {
+      } else if (te > 0 && tren_san) {
         te = Math.max(0, te - dt);
         if (!mode3d) than.textContent = '😵';
-      } else if (nghi > 0 && y === 0) {
+      } else if (nghi > 0 && tren_san) {
         nghi -= dt;
         if (!mode3d) than.textContent = nghi > 1.2 ? '🙈' : '🐒';
       } else {
         if (!mode3d) than.textContent = '🐒';
-        var v = toc * (don_chuoi > 0 ? 3.1 : (chay_nhanh > 0 ? 2.4 : 1));
-        x += huong * v * dt;
-        if (x <= 4) { x = 4; huong = 1; }
-        else if (x >= maxX) { x = maxX; huong = -1; }
-        else if (y === 0 && Math.random() < 0.004) nghi = 1.6 + Math.random() * 1.8;
-        else if (y === 0 && Math.random() < 0.003) huong = -huong;
+        if (!tren_san && vx_nhay !== 0) {
+          x += vx_nhay * dt;
+          var limX = y >= 220 ? maxX_cao : maxX;
+          if (x <= 4) { x = 4; vx_nhay = Math.abs(vx_nhay) * 0.35; huong = 1; }
+          else if (x >= limX) { x = limX; vx_nhay = -Math.abs(vx_nhay) * 0.35; huong = -1; }
+        } else if (san) {
+          x += huong * v * dt;
+          var cxS = x + 48, minCx = san.left + 14, maxCx = san.right - 14;
+          if (cxS <= minCx || cxS >= maxCx) {
+            x = (cxS <= minCx ? minCx : maxCx) - 48;
+            if (Math.random() < 0.45 && nhay_len_bac(false)) {
+              hen_nhay = (da_ban ? 2.1 : 3.2) + Math.random() * 2.2;
+            } else {
+              huong = cxS <= minCx ? 1 : -1;
+            }
+          } else if (Math.random() < 0.004) {
+            nghi = 1.1 + Math.random() * 1.4;
+          }
+        } else {
+          x += huong * v * dt;
+          var limX2 = y >= 220 ? maxX_cao : maxX;
+          if (x <= 4) { x = 4; huong = 1; }
+          else if (x >= limX2) { x = limX2; huong = -1; }
+          else if (tren_san && Math.random() < 0.004) nghi = 1.6 + Math.random() * 1.8;
+          else if (tren_san && Math.random() < 0.003) huong = -huong;
+        }
       }
-      if (y > 0 || vy !== 0) {
+
+      // Tu dong nhay parkour len cac element HTML cua trang
+      if (tren_san && te <= 0 && ngu_no <= 0 && !($('hop') && $('hop').open)) {
+        hen_nhay -= dt;
+        if (hen_nhay <= 0) {
+          hen_nhay = (da_ban ? 2.1 : 3.4) + Math.random() * (da_ban ? 2.2 : 2.8);
+          if (nhay_len_bac(false) && Math.random() < 0.35) {
+            noi(CAU_LEO[Math.floor(Math.random() * CAU_LEO.length)], 2300);
+          }
+        }
+      }
+
+      // Vat ly nhay + dap 1 chieu len cac element HTML
+      if (!san && (y > 0 || vy !== 0)) {
+        var prev_y = y;
         y += vy * dt;
         if (y > max_y) max_y = y;
-        var tran = Math.max(120, window.innerHeight - 135);
+        var tran = Math.max(120, H - 135);
         if (y >= tran) { y = tran; if (vy > 0) vy = -vy * 0.35; }
         vy -= 920 * dt;
-        if (y <= 0) {
+
+        var da_dap = false;
+        if (vy < 0 && !(xuyen_san > 0 && !bo_qua_el)) {
+          var cxF = x + 48;
+          for (var bi = 0; bi < ds_bac.length; bi++) {
+            var bac = ds_bac[bi];
+            if (xuyen_san > 0 && bo_qua_el && bac.el === bo_qua_el) continue;
+            if (cxF >= bac.left + 8 && cxF <= bac.right - 8 && prev_y >= bac.y - 8 && y <= bac.y) {
+              y = bac.y;
+              san = bac;
+              vx_nhay = 0;
+              bo_qua_el = null; xuyen_san = 0;
+              da_dap = true;
+              tao_bui(cxF, H - 16 - y, 6);
+              if ((bi_ban || combo_nhay >= 2) && !da_nay && (max_y - y) > 140) {
+                da_nay = true;
+                te = 0.72;
+                vy = 0;
+                if (!bi_ban) noi(CAU_DAU[Math.floor(Math.random() * CAU_DAU.length)], 3500);
+                bi_ban = false;
+              } else {
+                vy = 0; combo_nhay = 0; max_y = 0; da_nay = false; bi_ban = false;
+                if (Math.random() < 0.45) nghi = 0.35 + Math.random() * 0.65;
+              }
+              break;
+            }
+          }
+        }
+        if (!da_dap && y <= 0) {
           y = 0;
-          if (!da_nay && max_y > 140) {
+          san = null;
+          vx_nhay = 0;
+          tao_bui(x + 48, H - 16, 5);
+          if ((bi_ban || combo_nhay >= 2) && !da_nay && max_y > 140) {
             da_nay = true;
             te = 0.75;
             vy = max_y > 260 ? 115 : 0;
@@ -2371,23 +2578,36 @@ new Promise(function (ok) {
           }
         }
       }
-      pha += dt * (chay_nhanh > 0 ? 18 : 10);
-      var nhun = (y === 0 && nghi <= 0) ? Math.abs(Math.sin(pha)) * 4 : 0;
+      var dang_dung = (y === 0 || san !== null) && vy === 0;
+      pha += dt * (chay_nhanh > 0 || vx_nhay !== 0 ? 18 : 10);
+      var nhun = (dang_dung && nghi <= 0 && te <= 0 && ngu_no <= 0) ? Math.abs(Math.sin(pha)) * 4 : 0;
       wrap.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (-y - nhun).toFixed(1) + 'px,0)';
       can_bong();
-      if (mode3d) mode3d.render(dt, nghi > 0 && y === 0, y > 0, chay_nhanh > 0);
+      if (mode3d) mode3d.render(dt, nghi > 0 && dang_dung, !dang_dung, chay_nhanh > 0 || vx_nhay !== 0);
       else than.style.transform = 'scaleX(' + (-huong) + ')';
     } else {
       wrap.style.transform = 'translate3d(16px,0,0)';
       if (mode3d) mode3d.render(dt, true, false, false);
     }
 
-    if (naCv.width !== window.innerWidth || naCv.height !== window.innerHeight) {
-      naCv.width = window.innerWidth; naCv.height = window.innerHeight;
+    if (naCv.width !== W || naCv.height !== H) {
+      naCv.width = W; naCv.height = H;
     }
     naCtx.clearRect(0, 0, naCv.width, naCv.height);
+    for (var bui_i = bui.length - 1; bui_i >= 0; bui_i--) {
+      var q = bui[bui_i]; q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += 7 * dt;
+      if (q.t <= 0) { bui.splice(bui_i, 1); continue; }
+      naCtx.fillStyle = 'rgba(139,79,43,' + Math.min(0.28, q.t * 0.8).toFixed(2) + ')';
+      naCtx.beginPath(); naCtx.arc(q.x, q.y, q.r, 0, Math.PI * 2); naCtx.fill();
+    }
     if (na_keo) {
       var luc = luc_na(), keo_d = Math.hypot(na_ox - na_px, na_oy - na_py), pct = Math.min(100, Math.round(keo_d / 115 * 100));
+      if (keo_d > 42 && ne_cd <= 0 && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.random() < dt * 0.55) {
+        if (nhay_len_bac(true, na_ox)) {
+          ne_cd = 2.6;
+          hen_nhay = 2.2 + Math.random() * 1.8;
+        }
+      }
       naCtx.strokeStyle = pct > 75 ? '#dc2626' : (pct > 40 ? '#f59e0b' : '#16a34a');
       naCtx.lineWidth = 4 + pct * 0.025; naCtx.lineCap = 'round';
       naCtx.beginPath(); naCtx.moveTo(na_ox - 10, na_oy - 6); naCtx.lineTo(na_px, na_py); naCtx.lineTo(na_ox + 10, na_oy - 6); naCtx.stroke();
@@ -2410,19 +2630,33 @@ new Promise(function (ok) {
       naCtx.fillStyle = pct > 75 ? '#dc2626' : '#0f4f43';
       naCtx.fillText(pct + '%', na_ox, na_oy - 32);
     }
-    var kx = x + 48, ky = window.innerHeight - 48 - y;
+    var kx = x + 48, ky = H - 48 - y;
     for (var d_i = dan.length - 1; d_i >= 0; d_i--) {
       var b = dan[d_i], ox = b.x, oy = b.y;
       b.vx += gio_ban * dt;
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 920 * dt;
       b.rot = (b.rot || 0) + 9 * dt;
-      if (!b.trung && !b.duoi && te <= 0 && ngu_no <= 0 && Math.abs(b.x - kx) < 110 && b.y > window.innerHeight - 240 && b.y < window.innerHeight - 15) {
+      // Chu khi phat hien chuoi bay toi -> nhay parkour len element khac de ne (tang do kho!)
+      if (!b.trung && !b.ne && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.hypot(b.x - kx, b.y - ky) < 225 && ((kx - b.x) * b.vx + (ky - b.y) * b.vy) > 0) {
+        b.ne = true;
+        var ty_le_ne = Math.min(0.68, 0.36 + tong_chuoi * 0.03);
+        if (ne_cd <= 0 && Math.random() < ty_le_ne && nhay_len_bac(true, b.x)) {
+          ne_cd = 1.8;
+          hen_nhay = 2.0 + Math.random() * 1.8;
+          no_pop.push({ x: kx, y: ky - 24, txt: '🐒 Né!', t: 0.75 });
+          if (Math.random() < 0.35) noi(CAU_LEO[Math.floor(Math.random() * CAU_LEO.length)], 2200);
+        }
+      }
+      if (!b.trung && !b.duoi && te <= 0 && ngu_no <= 0 && Math.abs(b.x - kx) < 120 && Math.abs(b.y - ky) < 145) {
         b.duoi = true;
         if (Math.random() < 0.4) {
           nghi = 0;
           huong = (b.x - kx) >= 0 ? 1 : -1;
           chay_nhanh = 0.8; don_chuoi = 0.7;
-          if (y < 30) vy = Math.max(vy, 220 + Math.min(160, Math.max(0, (window.innerHeight - 55 - b.y) * 1.05)));
+          if ((y === 0 || san !== null) && vy === 0) {
+            san = null; vx_nhay = 0;
+            vy = Math.max(vy, 210 + Math.min(160, Math.max(0, (ky - b.y) * 1.05)));
+          }
         }
       }
       var tam_bat = don_chuoi > 0 ? 44 : 36;
@@ -2433,27 +2667,31 @@ new Promise(function (ok) {
           noi(CAU_NGU_MO[Math.floor(Math.random() * CAU_NGU_MO.length)], 2400);
           no_pop.push({ x: kx, y: ky - 24, txt: '💤 Zzz', t: 0.8, tot: true });
         } else if (te <= 0 && (don_chuoi > 0 ? Math.random() < 0.65 : Math.random() < 0.35)) {
+          var tren_cao = san !== null || y > 30;
           so_chuoi++; tong_chuoi++;
           if (naDem) naDem.textContent = '🍌 Đã bắt: ' + tong_chuoi;
           dong_bo_khi(true);
-          vy = Math.max(vy, 165); nghi = 1.4; chay_nhanh = 0; don_chuoi = 0; max_y = 0; combo_nhay = 0;
+          if (!san) vy = Math.max(vy, 165);
+          nghi = 1.4; chay_nhanh = 0; don_chuoi = 0; max_y = y; combo_nhay = 0;
           if (so_chuoi >= 4) {
             ngu_no = 22; nghi = 0;
             noi(CAU_NO_NGU[Math.floor(Math.random() * CAU_NO_NGU.length)], 3200);
             no_pop.push({ x: kx, y: ky - 24, txt: '😴 No căng!', t: 1.0, tot: true });
           } else {
             noi(CAU_BAT_CHUOI[Math.floor(Math.random() * CAU_BAT_CHUOI.length)], 2400);
-            no_pop.push({ x: kx, y: ky - 24, txt: '🍌 Bắt dính!', t: 0.85, tot: true });
+            no_pop.push({ x: kx, y: ky - 24, txt: tren_cao ? '🍌 Bắt trên cao!' : '🍌 Bắt dính!', t: 0.85, tot: true });
           }
           dan.splice(d_i, 1);
           continue;
         } else {
-          // Bat hut -> trung dau te nga
+          // Bat hut -> trung dau te nga (vang khoi bac HTML neu dang dung tren cao)
           b.vx = -b.vx * 0.35; b.vy = -180;
+          if (san) { san = null; bo_qua_el = null; xuyen_san = 0.3; }
           combo_nhay++; max_y = Math.max(max_y, y); da_nay = false; bi_ban = true; te = 0;
-          vy = Math.max(vy, 0) + 360 + Math.min(180, combo_nhay * 40);
+          vy = Math.max(vy, 0) + 340 + Math.min(180, combo_nhay * 40);
+          vx_nhay = b.vx < 0 ? 95 : -95;
           lon_vong += Math.PI * 4; chay_nhanh = 2.2;
-          x = Math.max(4, Math.min(maxX, x + (b.vx < 0 ? 28 : -28)));
+          x = Math.max(4, Math.min(maxX_cao, x + (b.vx < 0 ? 28 : -28)));
           noi(CAU_TRUNG_DAN[Math.floor(Math.random() * CAU_TRUNG_DAN.length)], 3600);
           no_pop.push({ x: kx, y: ky - 24, txt: '💥 BỐP!', t: 0.8 });
         }
