@@ -35,7 +35,7 @@ button{cursor:pointer;border:0;background:none}
 h1,h2,h3,p{margin:0}
 .khung{max-width:1240px;margin:0 auto;padding:0 16px}
 .gop-trang{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
-@media(min-width:960px){.gop-trang.co-nhom{grid-template-columns:minmax(0,1fr) 370px}.gop-trang.co-nhom #nhom{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;padding-right:2px}}
+@media(min-width:960px){.gop-trang.co-nhom{grid-template-columns:minmax(0,1fr) 370px}.gop-trang.co-nhom #nhom{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;padding:0 6px 14px;margin:0 -6px}.gop-trang.co-nhom #nhom::-webkit-scrollbar{display:none}}
 .gop-trang #nhom .hai{grid-template-columns:1fr;gap:0}
 .dau{background:var(--dau-bg);background-size:200% 200%;animation:troi 14s ease infinite;color:#fff;box-shadow:0 8px 28px rgba(15,23,42,.14)}
 .dau::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.14),transparent 45%),radial-gradient(circle at 15% 90%,rgba(255,255,255,.08),transparent 40%);pointer-events:none;z-index:0}
