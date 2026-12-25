@@ -2083,6 +2083,7 @@ new Promise(function (ok) {
   var san = null, ds_bac = [], luc_quet_bac = 0, ban_bac = true, xuyen_san = 0, bo_qua_el = null, hen_nhay = 2.2, ne_cd = 0, bui = [], na_rect = null;
   var tron = null, hen_tron = 11 + Math.random() * 6;
   var quay_st = '', quay_t = 0, quay_x = 0, quay_y = 0, quay_vy = 0;
+  var an_chuoi = null, vo_chuoi = [];
   var mode3d = null;
   var na_keo = false, na_ox = 0, na_oy = 0, na_px = 0, na_py = 0, dan = [], no_pop = [], gio_ban = 0, da_ban = false;
   var khi_sid = nho('khi_sid') || '';
@@ -2199,6 +2200,7 @@ new Promise(function (ok) {
     if (an) return;
     var slot = $('vong-khi-slot'); if (!slot) return;
     tron = null; wrap.classList.remove('o-tren');
+    an_chuoi = null;
     san = null; vx_nhay = 0; vy = 0; ngu_no = 0; te = 0; nghi = 0; chay_nhanh = 0; don_chuoi = 0;
     wrap.classList.add('o-vong');
     slot.appendChild(wrap);
@@ -2323,6 +2325,25 @@ new Promise(function (ok) {
       bui.push({ x: cx + (Math.random() - 0.5) * 18, y: cy, vx: Math.cos(a) * (35 + Math.random() * 55), vy: -15 - Math.random() * 45, r: 3 + Math.random() * 3.5, t: 0.36 });
     }
   }
+  function ve_vo_chuoi(ctx, px, py, rot, alpha) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    ctx.shadowColor = 'rgba(0,0,0,0.22)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 2;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#a16207'; ctx.lineWidth = 1.6;
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(-14, -4, -18, 8); ctx.quadraticCurveTo(-10, 10, -4, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(14, -4, 18, 8); ctx.quadraticCurveTo(10, 10, 4, 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.moveTo(0, -10); ctx.quadraticCurveTo(-4, 2, -6, 11); ctx.quadraticCurveTo(0, 13, 6, 11); ctx.quadraticCurveTo(4, 2, 0, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath(); ctx.rect(-2.5, -14, 5, 5); ctx.fill();
+    ctx.restore();
+  }
   function nhay_len_bac(ne_ban, tranh_x) {
     if (ban_bac || performance.now() - luc_quet_bac > 450) quet_bac();
     var cx = x + 48, H = window.innerHeight, tran = Math.max(120, H - 135);
@@ -2435,6 +2456,10 @@ new Promise(function (ok) {
       quay_vy = Math.max(quay_vy, 230);
       lon_vong += Math.PI * 2;
       if (quay_st === 'cho') noi('Bấm nút "Quay ngay!" đi, tui quay liền cho! 🎡🐒', 4500);
+      return;
+    }
+    if (an_chuoi) {
+      noi('Đang lột chuối ăn, đừng chọc kẻo nghẹn!! 🍌😤', 4500);
       return;
     }
     if (ngu_no > 0) {
@@ -2591,11 +2616,43 @@ new Promise(function (ok) {
     tail.position.set(0, -0.02, -0.25);
     root.add(tail);
 
+    // Qua chuoi 3D cam tay de lot & an
+    var chuoiMat = new T.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, metalness: 0.04 });
+    var ruotMat = new T.MeshStandardMaterial({ color: 0xfff8cc, roughness: 0.48 });
+    var cuongMat = new T.MeshStandardMaterial({ color: 0x5c3a1e, roughness: 0.7 });
+    var chuoiG = new T.Group();
+    chuoiG.position.set(0, 0.32, 0.44);
+    chuoiG.visible = false;
+    root.add(chuoiG);
+    var cuong = new T.Mesh(new T.CylinderGeometry(0.028, 0.036, 0.09, 8), cuongMat);
+    cuong.position.y = -0.05;
+    chuoiG.add(cuong);
+    var ruotWrap = new T.Group();
+    ruotWrap.position.y = 0.02;
+    chuoiG.add(ruotWrap);
+    var ruotMesh = new T.Mesh(new T.CapsuleGeometry(0.068, 0.28, 8, 12), ruotMat);
+    ruotMesh.position.y = 0.19;
+    ruotWrap.add(ruotMesh);
+    var canhVo = [];
+    for (var vi = 0; vi < 3; vi++) {
+      var pivotV = new T.Group();
+      pivotV.rotation.y = vi * (Math.PI * 2 / 3) + 0.4;
+      pivotV.position.y = 0.04;
+      var laV = new T.Mesh(new T.BoxGeometry(0.11, 0.34, 0.026), chuoiMat);
+      laV.position.set(0, 0.17, 0.068);
+      var dauV = new T.Mesh(new T.SphereGeometry(0.024, 8, 8), cuongMat);
+      dauV.position.set(0, 0.34, 0.068);
+      pivotV.add(laV); pivotV.add(dauV);
+      chuoiG.add(pivotV);
+      canhVo.push(pivotV);
+    }
+
     var blinkT = 2.5;
     mode3d = {
       render: function (dt, dang_nghi, dang_nhay, chay_le, lo_goc, snap_z, q_mode) {
         var nowMs = performance.now();
-        var muc_y = q_mode === 'quay_day' ? 1.15 : (q_mode ? 0.42 : ((dang_nghi || lo_goc || te > 0 || ngu_no > 0) ? 0 : (huong > 0 ? 1.15 : -1.15)));
+        var dang_an = !q_mode && !lo_goc && !!an_chuoi;
+        var muc_y = q_mode === 'quay_day' ? 1.15 : (q_mode ? 0.42 : ((dang_nghi || dang_an || lo_goc || te > 0 || ngu_no > 0) ? 0 : (huong > 0 ? 1.15 : -1.15)));
         root.rotation.y += (muc_y - root.rotation.y) * Math.min(1, dt * 10);
         if (lon_vong > 0) {
           var step = Math.min(lon_vong, dt * 15);
@@ -2605,32 +2662,83 @@ new Promise(function (ok) {
         } else {
           root.rotation.x += (0 - root.rotation.x) * Math.min(1, dt * 12);
         }
-        var muc_z = q_mode ? 0 : (lo_goc === 'trai' ? -0.65 : (lo_goc === 'phai' ? 0.65 : (lo_goc === 'tren' ? Math.PI : (lo_goc === 'duoi' ? 0 : (te > 0 ? (Math.sin(te * 22) * 0.45 + 0.55) : (ngu_no > 0 ? 1.42 : 0))))));
+        var muc_z = (q_mode || dang_an) ? 0 : (lo_goc === 'trai' ? -0.65 : (lo_goc === 'phai' ? 0.65 : (lo_goc === 'tren' ? Math.PI : (lo_goc === 'duoi' ? 0 : (te > 0 ? (Math.sin(te * 22) * 0.45 + 0.55) : (ngu_no > 0 ? 1.42 : 0))))));
         if (snap_z) root.rotation.z = muc_z;
         else root.rotation.z += (muc_z - root.rotation.z) * Math.min(1, dt * 14);
-        var sw = ((dang_nghi || lo_goc || q_mode || te > 0 || ngu_no > 0) && !dang_nhay) ? 0 : Math.sin(pha) * (chay_le ? 0.9 : 0.65);
-        if (q_mode === 'quay_day') {
-          armL.rotation.x = -0.35; armR.rotation.x = -2.2 + Math.sin(nowMs * 0.028) * 1.15;
-          legL.rotation.x = 0.2; legR.rotation.x = -0.2;
-          armL.rotation.z = -0.35; armR.rotation.z = 0.9;
-        } else if (q_mode === 'quay_xem' || q_mode === 'mung') {
-          var co_vu = Math.sin(nowMs * 0.018) * 0.5;
-          armL.rotation.x = 0; armR.rotation.x = 0;
-          legL.rotation.x = -co_vu * 0.35; legR.rotation.x = co_vu * 0.35;
-          armL.rotation.z = -1.65 + co_vu; armR.rotation.z = 1.65 - co_vu;
+        var sw = ((dang_nghi || dang_an || lo_goc || q_mode || te > 0 || ngu_no > 0) && !dang_nhay) ? 0 : Math.sin(pha) * (chay_le ? 0.9 : 0.65);
+        headG.rotation.x = 0;
+        if (dang_an) {
+          var at = an_chuoi.t;
+          chuoiG.visible = !an_chuoi.da_quang;
+          legL.rotation.x = 0; legR.rotation.x = 0;
+          if (at < 0.8) {
+            // Pha 1: cam & lot vo chuoi ra 3 canh
+            var pLot = Math.min(1, at / 0.72);
+            var eLot = 1 - Math.pow(1 - pLot, 2);
+            for (var ci = 0; ci < 3; ci++) canhVo[ci].rotation.x = eLot * 2.05;
+            ruotWrap.visible = true; ruotWrap.scale.set(1, 1, 1);
+            chuoiG.position.set(0, 0.30, 0.46);
+            chuoiG.rotation.set(0.18, 0, 0);
+            armL.rotation.x = -1.25 + Math.sin(at * 16) * 0.35;
+            armR.rotation.x = -1.25 - Math.sin(at * 16) * 0.35;
+            armL.rotation.z = 0.55; armR.rotation.z = -0.55;
+            headG.rotation.x = 0.12;
+          } else if (at < 2.0) {
+            // Pha 2: dua len mieng ngoam 3 mieng
+            for (var ci2 = 0; ci2 < 3; ci2++) canhVo[ci2].rotation.x = 2.05;
+            var conRuot = Math.max(0.02, 1 - an_chuoi.mieng * 0.33);
+            ruotWrap.visible = an_chuoi.mieng < 3;
+            ruotWrap.scale.set(1, conRuot, 1);
+            var nhai = Math.sin((at - 0.8) * 22);
+            chuoiG.position.set(0, 0.47 + nhai * 0.04, 0.48);
+            chuoiG.rotation.set(-0.32, 0, Math.sin(at * 10) * 0.08);
+            armL.rotation.x = -1.75 + nhai * 0.12;
+            armR.rotation.x = -1.75 + nhai * 0.12;
+            armL.rotation.z = 0.62; armR.rotation.z = -0.62;
+            headG.rotation.x = nhai * 0.16;
+          } else {
+            // Pha 3: vung tay quang vo chuoi sang mot ben
+            for (var ci3 = 0; ci3 < 3; ci3++) canhVo[ci3].rotation.x = 2.15;
+            ruotWrap.visible = false;
+            var hq = an_chuoi.huong_q;
+            var pQ = Math.min(1, (at - 2.0) / 0.24);
+            chuoiG.position.set(hq * (0.28 + pQ * 0.2), 0.48 + pQ * 0.22, 0.34);
+            chuoiG.rotation.set(0.5, 0, -hq * (0.6 + pQ * 1.2));
+            if (hq > 0) {
+              armR.rotation.x = at < 2.22 ? (-2.3 * pQ) : -0.35;
+              armR.rotation.z = at < 2.22 ? 0.9 : 1.5;
+              armL.rotation.x = 0; armL.rotation.z = -0.25;
+            } else {
+              armL.rotation.x = at < 2.22 ? (-2.3 * pQ) : -0.35;
+              armL.rotation.z = at < 2.22 ? -0.9 : -1.5;
+              armR.rotation.x = 0; armR.rotation.z = 0.25;
+            }
+          }
         } else {
-          armL.rotation.x = sw; armR.rotation.x = -sw;
-          legL.rotation.x = -sw; legR.rotation.x = sw;
-          var vay = (lo_goc || q_mode === 'cho') ? Math.sin(nowMs * (lo_goc ? 0.012 : 0.007)) * (lo_goc ? 0.45 : 0.28) : 0;
-          armL.rotation.z = (dang_nhay || te > 0) ? -1.4 : (lo_goc === 'phai' ? (-1.75 + vay) : -0.18);
-          armR.rotation.z = (dang_nhay || te > 0) ? 1.4 : ((lo_goc && lo_goc !== 'phai') ? (1.75 + vay) : (q_mode === 'cho' ? (1.15 + vay) : 0.18));
+          chuoiG.visible = false;
+          if (q_mode === 'quay_day') {
+            armL.rotation.x = -0.35; armR.rotation.x = -2.2 + Math.sin(nowMs * 0.028) * 1.15;
+            legL.rotation.x = 0.2; legR.rotation.x = -0.2;
+            armL.rotation.z = -0.35; armR.rotation.z = 0.9;
+          } else if (q_mode === 'quay_xem' || q_mode === 'mung') {
+            var co_vu = Math.sin(nowMs * 0.018) * 0.5;
+            armL.rotation.x = 0; armR.rotation.x = 0;
+            legL.rotation.x = -co_vu * 0.35; legR.rotation.x = co_vu * 0.35;
+            armL.rotation.z = -1.65 + co_vu; armR.rotation.z = 1.65 - co_vu;
+          } else {
+            armL.rotation.x = sw; armR.rotation.x = -sw;
+            legL.rotation.x = -sw; legR.rotation.x = sw;
+            var vay = (lo_goc || q_mode === 'cho') ? Math.sin(nowMs * (lo_goc ? 0.012 : 0.007)) * (lo_goc ? 0.45 : 0.28) : 0;
+            armL.rotation.z = (dang_nhay || te > 0) ? -1.4 : (lo_goc === 'phai' ? (-1.75 + vay) : -0.18);
+            armR.rotation.z = (dang_nhay || te > 0) ? 1.4 : ((lo_goc && lo_goc !== 'phai') ? (1.75 + vay) : (q_mode === 'cho' ? (1.15 + vay) : 0.18));
+          }
         }
         tail.rotation.y = ngu_no > 0 ? 0 : Math.sin(pha * 0.7) * 0.35;
-        headG.rotation.z = te > 0 ? Math.sin(te * 28) * 0.22 : ((dang_nghi || lo_goc || q_mode) && ngu_no <= 0 ? Math.sin(nowMs * (lo_goc || q_mode === 'quay_xem' ? 0.008 : 0.002)) * (lo_goc || q_mode === 'quay_xem' ? 0.16 : 0.1) : 0);
+        headG.rotation.z = te > 0 ? Math.sin(te * 28) * 0.22 : (dang_an ? Math.sin(nowMs * 0.01) * 0.12 : ((dang_nghi || lo_goc || q_mode) && ngu_no <= 0 ? Math.sin(nowMs * (lo_goc || q_mode === 'quay_xem' ? 0.008 : 0.002)) * (lo_goc || q_mode === 'quay_xem' ? 0.16 : 0.1) : 0));
         var tho = ngu_no > 0 ? (1 + Math.sin(nowMs * 0.004) * 0.08) : 1;
         belly.scale.set(0.82 * tho, 0.96, 0.55 * tho);
         blinkT -= dt;
-        var ey = ngu_no > 0 ? 0.08 : (te > 0 ? 0.25 : ((blinkT < 0.12 && blinkT > 0) ? 0.12 : 1));
+        var ey = ngu_no > 0 ? 0.08 : (te > 0 ? 0.25 : ((dang_an && an_chuoi.t >= 0.8 && an_chuoi.t < 2.0) ? 0.38 : ((blinkT < 0.12 && blinkT > 0) ? 0.12 : 1)));
         if (blinkT <= 0) blinkT = 2.2 + Math.random() * 2.5;
         eyes[0].scale.y = eyes[1].scale.y = ey;
         renderer.render(scene, camera);
@@ -2751,7 +2859,48 @@ new Promise(function (ok) {
 
       var tren_san = (y === 0 || san !== null) && vy === 0;
       var v = toc * (don_chuoi > 0 ? 3.1 : (chay_nhanh > 0 ? 2.4 : 1));
-      if (ngu_no > 0 && tren_san) {
+      if (an_chuoi) {
+        an_chuoi.t += dt;
+        var kxA = x + 48, kyA = H - 48 - y;
+        if (!mode3d) than.textContent = an_chuoi.t < 0.8 ? '🍌' : (an_chuoi.t < 2.0 ? '😋' : '🐒');
+        // 3 nhip ngoam chuoi kem vun + chu pop
+        var mocNhai = [1.05, 1.42, 1.78];
+        if (an_chuoi.mieng < 3 && an_chuoi.t >= mocNhai[an_chuoi.mieng]) {
+          an_chuoi.mieng++;
+          for (var vm = 0; vm < 4; vm++) {
+            bui.push({ x: kxA + (Math.random() - 0.5) * 14, y: kyA - 8, vx: (Math.random() - 0.5) * 90, vy: -35 - Math.random() * 55, r: 2.4 + Math.random() * 2, t: 0.38, mau: '250,204,21' });
+          }
+          if (an_chuoi.mieng === 1 || an_chuoi.mieng === 3) {
+            no_pop.push({ x: kxA + (Math.random() - 0.5) * 16, y: kyA - 28, txt: an_chuoi.mieng === 1 ? '😋 Ngoàm!' : '😋 Măm măm!', t: 0.65, tot: true });
+          }
+        }
+        // Quang vo chuoi ra ngoai luc 2.22s
+        if (!an_chuoi.da_quang && an_chuoi.t >= 2.22) {
+          an_chuoi.da_quang = true;
+          var hq = an_chuoi.huong_q;
+          vo_chuoi.push({
+            x: kxA + hq * 20,
+            y: kyA - 12,
+            vx: hq * (195 + Math.random() * 95),
+            vy: -(240 + Math.random() * 95),
+            rot: 0,
+            vrot: hq * (9 + Math.random() * 5),
+            tren_san: false,
+            tuoi: 0,
+            da_truot: false
+          });
+          no_pop.push({ x: kxA + hq * 22, y: kyA - 24, txt: '🍌 Vèo!', t: 0.7, tot: true });
+        }
+        if (an_chuoi.t >= 2.55) {
+          var seNgu = an_chuoi.se_ngu;
+          an_chuoi = null;
+          if (seNgu) {
+            ngu_no = 22; nghi = 0;
+            noi(CAU_NO_NGU[Math.floor(Math.random() * CAU_NO_NGU.length)], 4500);
+            no_pop.push({ x: kxA, y: kyA - 24, txt: '😴 No căng!', t: 1.0, tot: true });
+          }
+        }
+      } else if (ngu_no > 0 && tren_san) {
         ngu_no = Math.max(0, ngu_no - dt);
         if (!mode3d) than.textContent = '😴';
         if (ngu_no === 0) {
@@ -2795,7 +2944,7 @@ new Promise(function (ok) {
       }
 
       // Tu dong nhay parkour len cac element HTML cua trang & di xuyen man hinh choi tron tim
-      if (tren_san && te <= 0 && ngu_no <= 0 && !($('hop') && $('hop').open)) {
+      if (tren_san && !an_chuoi && te <= 0 && ngu_no <= 0 && !($('hop') && $('hop').open)) {
         hen_tron -= dt;
         if (hen_tron <= 0 && !na_keo) {
           if (!san && y === 0) {
@@ -2870,7 +3019,7 @@ new Promise(function (ok) {
       if (!tron) {
         var dang_dung = (y === 0 || san !== null) && vy === 0;
         pha += dt * (chay_nhanh > 0 || vx_nhay !== 0 ? 18 : 10);
-        var nhun = (dang_dung && nghi <= 0 && te <= 0 && ngu_no <= 0) ? Math.abs(Math.sin(pha)) * 4 : 0;
+        var nhun = (dang_dung && !an_chuoi && nghi <= 0 && te <= 0 && ngu_no <= 0) ? Math.abs(Math.sin(pha)) * 4 : 0;
         wrap.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + (-y - nhun).toFixed(1) + 'px,0)';
         can_bong();
         if (mode3d) mode3d.render(dt, nghi > 0 && dang_dung, !dang_dung, chay_nhanh > 0 || vx_nhay !== 0, '');
@@ -2889,12 +3038,48 @@ new Promise(function (ok) {
     for (var bui_i = bui.length - 1; bui_i >= 0; bui_i--) {
       var q = bui[bui_i]; q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += 7 * dt;
       if (q.t <= 0) { bui.splice(bui_i, 1); continue; }
-      naCtx.fillStyle = 'rgba(139,79,43,' + Math.min(0.28, q.t * 0.8).toFixed(2) + ')';
+      naCtx.fillStyle = 'rgba(' + (q.mau || '139,79,43') + ',' + Math.min(q.mau ? 0.85 : 0.28, q.t * (q.mau ? 2.2 : 0.8)).toFixed(2) + ')';
       naCtx.beginPath(); naCtx.arc(q.x, q.y, q.r, 0, Math.PI * 2); naCtx.fill();
+    }
+    var kxV = x + 48;
+    for (var v_i = vo_chuoi.length - 1; v_i >= 0; v_i--) {
+      var vc = vo_chuoi[v_i];
+      vc.tuoi += dt;
+      if (!vc.tren_san) {
+        vc.x += vc.vx * dt;
+        vc.y += vc.vy * dt;
+        vc.vy += 920 * dt;
+        vc.rot += vc.vrot * dt;
+        if (vc.x < 18) { vc.x = 18; vc.vx = Math.abs(vc.vx) * 0.5; }
+        else if (vc.x > W - 18) { vc.x = W - 18; vc.vx = -Math.abs(vc.vx) * 0.5; }
+        if (vc.y >= H - 16) {
+          vc.y = H - 16;
+          if (Math.abs(vc.vy) > 95) {
+            vc.vy = -vc.vy * 0.3; vc.vx *= 0.55; vc.vrot *= 0.4;
+          } else {
+            vc.vy = 0; vc.vx = 0; vc.vrot = 0; vc.tren_san = true;
+          }
+        }
+      } else {
+        vc.rot += (0 - vc.rot) * Math.min(1, dt * 10);
+        // Easter egg: thinh thoang chu khi tu truot vo chuoi cua chinh minh!
+        if (!vc.da_truot && vc.tuoi > 0.7 && !an_chuoi && !tron && !quay_st && !san && y === 0 && vy === 0 && te <= 0 && ngu_no <= 0 && Math.abs(kxV - vc.x) < 22) {
+          vc.da_truot = true;
+          if (Math.random() < 0.4) {
+            vc.tren_san = false; vc.vy = -260; vc.vx = -huong * 165; vc.vrot = 12;
+            vy = 270; max_y = 180; da_nay = false; bi_ban = true; lon_vong += Math.PI * 2;
+            no_pop.push({ x: kxV, y: H - 72, txt: '🍌 Trượt vỏ!', t: 0.9 });
+            noi('Á á!! Tự ăn tự quăng rồi tự trượt vỏ chuối luôn!! 🍌💥', 4600);
+          }
+        }
+      }
+      var alV = vc.tuoi > 5.0 ? Math.max(0, 1 - (vc.tuoi - 5.0)) : 1;
+      ve_vo_chuoi(naCtx, vc.x, vc.y, vc.rot, alV);
+      if (vc.tuoi >= 6.0) vo_chuoi.splice(v_i, 1);
     }
     if (na_keo) {
       var luc = luc_na(), keo_d = Math.hypot(na_ox - na_px, na_oy - na_py), pct = Math.min(100, Math.round(keo_d / 115 * 100));
-      if (!tron && keo_d > 42 && ne_cd <= 0 && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.random() < dt * 0.55) {
+      if (!quay_st && !an_chuoi && !tron && keo_d > 42 && ne_cd <= 0 && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.random() < dt * 0.55) {
         if (nhay_len_bac(true, na_ox)) {
           ne_cd = 2.6;
           hen_nhay = 2.2 + Math.random() * 1.8;
@@ -2934,7 +3119,7 @@ new Promise(function (ok) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 920 * dt;
       b.rot = (b.rot || 0) + 9 * dt;
       // Chu khi phat hien chuoi bay toi -> nhay parkour len element khac de ne (tang do kho!)
-      if (!quay_st && !tron && !b.trung && !b.ne && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.hypot(b.x - kx, b.y - ky) < 225 && ((kx - b.x) * b.vx + (ky - b.y) * b.vy) > 0) {
+      if (!quay_st && !an_chuoi && !tron && !b.trung && !b.ne && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.hypot(b.x - kx, b.y - ky) < 225 && ((kx - b.x) * b.vx + (ky - b.y) * b.vy) > 0) {
         b.ne = true;
         var ty_le_ne = Math.min(0.68, 0.36 + tong_chuoi * 0.03);
         if (ne_cd <= 0 && Math.random() < ty_le_ne && nhay_len_bac(true, b.x)) {
@@ -2944,7 +3129,7 @@ new Promise(function (ok) {
           if (Math.random() < 0.35) noi(CAU_LEO[Math.floor(Math.random() * CAU_LEO.length)], 4500, true);
         }
       }
-      if (!quay_st && !tron && !b.trung && !b.duoi && te <= 0 && ngu_no <= 0 && Math.abs(b.x - kx) < 120 && Math.abs(b.y - ky) < 145) {
+      if (!quay_st && !an_chuoi && !tron && !b.trung && !b.duoi && te <= 0 && ngu_no <= 0 && Math.abs(b.x - kx) < 120 && Math.abs(b.y - ky) < 145) {
         b.duoi = true;
         if (Math.random() < 0.4) {
           nghi = 0;
@@ -2973,21 +3158,24 @@ new Promise(function (ok) {
           so_chuoi++; tong_chuoi++;
           if (naDem) naDem.textContent = '🍌 Đã bắt: ' + tong_chuoi;
           dong_bo_khi(true);
-          if (!san) vy = Math.max(vy, 165);
-          nghi = 1.4; chay_nhanh = 0; don_chuoi = 0; max_y = y; combo_nhay = 0;
-          if (so_chuoi >= 4) {
-            ngu_no = 22; nghi = 0;
-            noi(CAU_NO_NGU[Math.floor(Math.random() * CAU_NO_NGU.length)], 3200);
-            no_pop.push({ x: kx, y: ky - 24, txt: '😴 No căng!', t: 1.0, tot: true });
-          } else {
-            noi(CAU_BAT_CHUOI[Math.floor(Math.random() * CAU_BAT_CHUOI.length)], 2400);
-            no_pop.push({ x: kx, y: ky - 24, txt: dang_lo ? '🍌 Bắt lúc trốn!' : (tren_cao ? '🍌 Bắt trên cao!' : '🍌 Bắt dính!'), t: 0.85, tot: true });
+          if (an_chuoi && !an_chuoi.da_quang) {
+            vo_chuoi.push({ x: kx, y: ky - 10, vx: (Math.random() < 0.5 ? -1 : 1) * 180, vy: -220, rot: 0, vrot: 10, tren_san: false, tuoi: 0, da_truot: false });
           }
+          var huongQ = x < W * 0.5 ? 1 : -1;
+          an_chuoi = { t: 0, mieng: 0, da_quang: false, huong_q: huongQ, se_ngu: so_chuoi >= 4 };
+          if (!san && y < 12) vy = Math.max(vy, 110);
+          nghi = 0; chay_nhanh = 0; don_chuoi = 0; max_y = y; combo_nhay = 0;
+          noi(CAU_BAT_CHUOI[Math.floor(Math.random() * CAU_BAT_CHUOI.length)], 4500);
+          no_pop.push({ x: kx, y: ky - 24, txt: dang_lo ? '🍌 Bắt lúc trốn!' : (tren_cao ? '🍌 Bắt trên cao!' : '🍌 Bắt dính!'), t: 0.85, tot: true });
           dan.splice(d_i, 1);
           continue;
         } else {
           // Bat hut -> trung dau te nga (vang khoi bac HTML neu dang dung tren cao)
           b.vx = -b.vx * 0.35; b.vy = -180;
+          if (an_chuoi) {
+            if (!an_chuoi.da_quang) vo_chuoi.push({ x: kx, y: ky - 10, vx: -huong * 160, vy: -240, rot: 0, vrot: 11, tren_san: false, tuoi: 0, da_truot: false });
+            an_chuoi = null;
+          }
           if (san) { san = null; bo_qua_el = null; xuyen_san = 0.3; }
           combo_nhay++; max_y = Math.max(max_y, y); da_nay = false; bi_ban = true; te = 0;
           vy = Math.max(vy, 0) + 340 + Math.min(180, combo_nhay * 40);
