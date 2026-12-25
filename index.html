@@ -2141,14 +2141,8 @@ new Promise(function (ok) {
   setInterval(function () { dong_bo_khi(); }, 12000);
 
   function doi_gio() {
-    gio_ban = Math.round((Math.random() * 2 - 1) * 280);
-    if (Math.abs(gio_ban) < 35) gio_ban = gio_ban >= 0 ? 55 : -55;
-    if (naGoi && da_ban) {
-      var muc = (Math.abs(gio_ban) / 55).toFixed(1);
-      naGoi.className = 'na-goi';
-      naGoi.textContent = '🌬️ ' + (gio_ban < 0 ? '◀ ' + muc : muc + ' ▶') + ' · Bắn chuối 🍌';
-      naGoi.hidden = false;
-    }
+    gio_ban = 0;
+    if (naGoi && da_ban) naGoi.hidden = true;
   }
   doi_gio();
 
