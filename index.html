@@ -238,7 +238,7 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .na-goi{font-size:11.5px;font-weight:700;color:var(--la);background:rgba(255,255,255,.95);border:1.5px solid var(--vien);border-radius:999px;padding:3px 9px;margin-bottom:5px;box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none;white-space:nowrap}
 .na-goi.moi{background:#ea580c;color:#fff;border-color:#c2410c;animation:na-nhun 1.4s ease-in-out infinite}
 @keyframes na-nhun{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-.na-dem{font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:1px 8px;margin-bottom:3px;pointer-events:none;white-space:nowrap}
+.na-dem{font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:1px 8px;margin-bottom:7px;pointer-events:none;white-space:nowrap}
 .na-bxh{width:176px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid var(--vien);border-radius:12px;padding:6px 8px;margin-bottom:5px;box-shadow:0 4px 14px rgba(0,0,0,.1);font-size:11.5px;pointer-events:auto}
 .na-bxh-td{font-weight:800;color:var(--la);display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px}
 .na-bxh-dong{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;border-radius:6px;line-height:1.35}
@@ -3192,9 +3192,23 @@ new Promise(function (ok) {
       naCtx.textAlign = 'center'; naCtx.textBaseline = 'middle';
       naCtx.fillText('🍌', 0, 0);
       naCtx.restore();
-      naCtx.font = '800 13px "Be Vietnam Pro",sans-serif'; naCtx.textAlign = 'center';
-      naCtx.fillStyle = pct > 75 ? '#dc2626' : '#0f4f43';
-      naCtx.fillText(pct + '%', na_ox, na_oy - 32);
+      naCtx.save();
+      var mauLuc = pct > 75 ? '#dc2626' : (pct > 40 ? '#d97706' : '#15803d');
+      var bx = na_ox - 62, by = na_oy + 6, bwL = 52, bhL = 24;
+      naCtx.fillStyle = 'rgba(255,255,255,0.96)';
+      naCtx.strokeStyle = mauLuc;
+      naCtx.lineWidth = 1.8;
+      naCtx.shadowColor = 'rgba(0,0,0,0.12)'; naCtx.shadowBlur = 6; naCtx.shadowOffsetY = 2;
+      naCtx.beginPath();
+      if (naCtx.roundRect) naCtx.roundRect(bx - bwL / 2, by - bhL / 2, bwL, bhL, 12);
+      else naCtx.rect(bx - bwL / 2, by - bhL / 2, bwL, bhL);
+      naCtx.fill(); naCtx.stroke();
+      naCtx.shadowBlur = 0; naCtx.shadowOffsetY = 0;
+      naCtx.font = '800 12.5px "Be Vietnam Pro",sans-serif';
+      naCtx.textAlign = 'center'; naCtx.textBaseline = 'middle';
+      naCtx.fillStyle = mauLuc;
+      naCtx.fillText(pct + '%', bx, by + 0.5);
+      naCtx.restore();
     }
     var kx = x + 48, ky = H - 48 - y;
     for (var d_i = dan.length - 1; d_i >= 0; d_i--) {
