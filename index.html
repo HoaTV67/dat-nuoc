@@ -2029,22 +2029,52 @@ new Promise(function (ok) {
   var san = null, ds_bac = [], luc_quet_bac = 0, ban_bac = true, xuyen_san = 0, bo_qua_el = null, hen_nhay = 2.2, ne_cd = 0, bui = [], na_rect = null;
   var mode3d = null;
   var na_keo = false, na_ox = 0, na_oy = 0, na_px = 0, na_py = 0, dan = [], no_pop = [], gio_ban = 0, da_ban = false;
-  var khi_sid = 'k' + Math.random().toString(36).slice(2, 10), dang_sync_khi = false;
+  var khi_sid = nho('khi_sid') || '';
+  if (!khi_sid) { khi_sid = 'k' + Math.random().toString(36).slice(2, 10); nho('khi_sid', khi_sid); }
+  var dang_sync_khi = false;
+  function id_khi() {
+    var ten = (s && s.toi) ? s.toi.trim() : '';
+    if (ten && !s.khach && khong_dau(ten) !== 'khach') {
+      return 'u_' + khong_dau(ten).replace(/[^a-z0-9]+/g, '');
+    }
+    return khi_sid;
+  }
 
   function ve_bxh_khi(res) {
     if (!naBxh || !res || !Array.isArray(res.ds)) return;
-    if (!res.ds.length) { naBxh.hidden = true; return; }
+    var myId = id_khi(), myTen = (s && s.toi) ? khong_dau(s.toi.trim()) : '';
+    var seen = {}, ds = [];
+    res.ds.forEach(function (r) {
+      var tenK = khong_dau(String(r.ten || '').trim());
+      var laToi = r.id === myId || (tenK && tenK !== 'khach' && tenK === myTen);
+      if (tenK && tenK !== 'khach') {
+        if (seen[tenK]) {
+          if (r.diem > seen[tenK].diem) seen[tenK].diem = r.diem;
+          if (laToi) seen[tenK].laToi = true;
+          return;
+        }
+        var item = { id: r.id, ten: r.ten, diem: r.diem, laToi: laToi };
+        seen[tenK] = item;
+        ds.push(item);
+      } else {
+        ds.push({ id: r.id, ten: r.ten, diem: r.diem, laToi: laToi });
+      }
+    });
+    ds.sort(function (a, b) { return b.diem - a.diem; });
+    var bo_trung = res.ds.length - ds.length;
+    var tong = Math.max(ds.length, (res.tong || ds.length) - bo_trung);
+    if (!ds.length) { naBxh.hidden = true; return; }
     naBxh.hidden = false;
-    naBxh.innerHTML = '<div class="na-bxh-td"><span>🏆 Đang chơi (' + res.tong + ')</span></div>' +
-      res.ds.map(function (r, idx) {
+    naBxh.innerHTML = '<div class="na-bxh-td"><span>🏆 Đang chơi (' + tong + ')</span></div>' +
+      ds.map(function (r, idx) {
         var top = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : (idx + 1) + '.'));
-        return '<div class="na-bxh-dong' + (r.id === khi_sid ? ' toi' : '') + '"><span class="na-bxh-ten">' + top + ' ' + h(r.ten) + '</span><span class="na-bxh-diem">' + r.diem + ' 🍌</span></div>';
+        return '<div class="na-bxh-dong' + (r.laToi ? ' toi' : '') + '"><span class="na-bxh-ten">' + top + ' ' + h(r.ten) + '</span><span class="na-bxh-diem">' + r.diem + ' 🍌</span></div>';
       }).join('');
   }
   function dong_bo_khi(ep) {
     if (an || (document.hidden && !ep) || dang_sync_khi) return;
     dang_sync_khi = true;
-    var p = (da_ban || tong_chuoi > 0) ? { id: khi_sid, ten: (s && s.toi) || 'Khách', diem: tong_chuoi } : {};
+    var p = (da_ban || tong_chuoi > 0) ? { id: id_khi(), ten: (s && s.toi) || 'Khách', diem: tong_chuoi } : {};
     goi('apiKhiSong', p).then(function (res) {
       dang_sync_khi = false;
       ve_bxh_khi(res);
