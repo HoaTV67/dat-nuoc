@@ -174,6 +174,10 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .hop-vui .chu-vui.an{opacity:0;transform:translateY(4px)}
 .hop-vui .nut-vui{flex:none;padding:7px 11px;border-radius:10px;background:#fff;border:1px solid rgba(15,79,67,.2);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .hop-vui .nut-vui:hover{background:var(--la-nhat)}
+.vong-san{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:14px auto 10px;min-height:300px}
+.vong-san .vong-wrap{margin:0;flex:none}
+.vong-khi-slot{position:relative;width:96px;height:110px;flex:none;display:flex;align-items:flex-end;justify-content:center;z-index:5;margin-right:-10px;margin-bottom:4px}
+@media(max-width:480px){.vong-san .vong-wrap,.vong-san .vong-canvas{width:240px;height:240px}.vong-san{min-height:240px}.vong-khi-slot{width:84px;margin-right:-18px}}
 .vong-wrap{position:relative;width:300px;height:300px;margin:14px auto 10px;display:flex;align-items:center;justify-content:center}
 .vong-kim{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #dc2626;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .vong-canvas{width:300px;height:300px;border-radius:50%;box-shadow:0 8px 24px rgba(15,79,67,.25),0 0 0 5px #fff,0 0 0 8px var(--la);transition:transform 4.2s cubic-bezier(.12,.85,.18,1)}
@@ -219,6 +223,8 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .khi-bong::after{content:'';position:absolute;bottom:-6px;left:calc(50% - var(--lech,0px));transform:translateX(-50%) rotate(45deg);width:9px;height:9px;background:#fff;border-right:1.5px solid var(--vien);border-bottom:1.5px solid var(--vien)}
 .khi-khung.o-tren .khi-bong{bottom:auto;top:88px}
 .khi-khung.o-tren .khi-bong::after{bottom:auto;top:-6px;border-right:0;border-bottom:0;border-left:1.5px solid var(--vien);border-top:1.5px solid var(--vien)}
+.khi-khung.o-vong{position:relative;left:auto;bottom:auto;z-index:5}
+.khi-khung.o-vong .khi-bong{max-width:min(220px,calc(100vw - 48px))}
 .khi-an{position:absolute;top:2px;right:4px;width:16px;height:16px;border-radius:50%;font-size:12px;line-height:16px;text-align:center;color:var(--phu);padding:0;background:transparent}
 .khi-an:hover{background:var(--la-nhat);color:var(--muc)}
 .na-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:62}
@@ -1006,7 +1012,7 @@ function ve_nhom() {
 }
 
 /* ---------- hop thoai ---------- */
-function mo_hop(html) { $('hop-noi').innerHTML = html; if (!$('hop').open) $('hop').showModal(); $('hop').scrollTop = 0; }
+function mo_hop(html) { window.dispatchEvent(new CustomEvent('dn-ra-quay')); $('hop-noi').innerHTML = html; if (!$('hop').open) $('hop').showModal(); $('hop').scrollTop = 0; }
 function dong_hop() { dung_game(); if ($('hop').open) $('hop').close(); }
 var sau_ten = null;
 function hop_ten(tiep) {
@@ -1137,11 +1143,12 @@ function hop_quay_mon() {
       '<div class="ds-tpl" id="loc-gia-quay"><button type="button" data-gia="0,0" aria-pressed="true">Tất cả giá</button><button type="button" data-gia="0,40">Dưới 40k</button><button type="button" data-gia="40,60">40k – 60k</button><button type="button" data-gia="60,0">Trên 60k</button></div>' +
       '<div class="gia-loc"><input type="number" id="gia-tu" min="0" step="5" placeholder="Giá từ (vd: 30)"><input type="number" id="gia-den" min="0" step="5" placeholder="Đến (vd: 60)"></div>' : '') +
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px"><p class="mo" id="dem-quay" style="font-size:13.5px"></p><button type="button" class="nut phu" id="nut-doi-vong" data-viec="doi-vong" style="padding:5px 10px;min-height:32px;font-size:13px;flex:none" hidden>🔀 Đổi món</button></div>' +
-    '<div class="vong-wrap"><div class="vong-kim"></div><canvas id="vong-canvas" class="vong-canvas" width="600" height="600"></canvas><div class="vong-tam">🧋</div></div>' +
+    '<div class="vong-san"><div class="vong-khi-slot" id="vong-khi-slot"></div><div class="vong-wrap"><div class="vong-kim"></div><canvas id="vong-canvas" class="vong-canvas" width="600" height="600"></canvas><div class="vong-tam">🧋</div></div></div>' +
     '<div id="kq-quay" class="kq-quay" hidden></div>' +
     '<p class="loi" id="loi" hidden></p>' +
     '<div class="chan"><button class="nut chanh" data-viec="bat-dau-quay" id="nut-quay">🎡 Quay ngay!</button><button class="nut" data-viec="chot-mon-quay" id="nut-chot-quay" hidden>✅ Chốt món này!</button></div>');
   cap_nhat_dem_quay();
+  window.dispatchEvent(new CustomEvent('dn-vao-quay'));
   if ($('loc-nhom-quay')) $('loc-nhom-quay').onchange = cap_nhat_dem_quay;
   if ($('gia-tu')) $('gia-tu').oninput = $('gia-den').oninput = function () {
     if ($('loc-gia-quay')) $('loc-gia-quay').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
@@ -1163,6 +1170,7 @@ function chay_quay_mon() {
   var them = 360 * (5 + Math.floor(Math.random() * 3)) + ((muc_tieu - hien_tai + 360) % 360);
   goc_vong += them;
   cv.style.transform = 'rotate(' + goc_vong + 'deg)';
+  window.dispatchEvent(new CustomEvent('dn-dang-quay'));
   setTimeout(function () {
     dang_quay_so = false;
     if (!$('kq-quay')) return;
@@ -1172,6 +1180,7 @@ function chay_quay_mon() {
     kqEl.hidden = false;
     nutQ.disabled = false; nutQ.textContent = '🎡 Quay lại';
     nutC.hidden = false;
+    window.dispatchEvent(new CustomEvent('dn-trung-quay', { detail: { ten: m.ten } }));
   }, 4300);
 }
 
@@ -1809,7 +1818,7 @@ document.addEventListener('change', function (e) {
   nho(id, JSON.stringify(tick)); ve_nhom();
 });
 $('o-tim').addEventListener('input', ve_menu);
-$('hop').addEventListener('close', function () { sau_ten = null; dung_game(); });
+$('hop').addEventListener('close', function () { sau_ten = null; dung_game(); window.dispatchEvent(new CustomEvent('dn-ra-quay')); });
 
 var dang_lam_moi = false, luc_lam_moi = 0;
 function lam_moi(ep) {
@@ -2027,6 +2036,24 @@ new Promise(function (ok) {
     'Ối giời ơi mắt tinh thế, trốn kỹ vậy mà vẫn thấy!! 👀💥',
     'Huhu thua kèo trốn tìm rồi, ra chơi tiếp đây! 🏳️🐵'
   ];
+  var CAU_VAO_QUAY = [
+    'Để tui vô quay cho, nhân phẩm tui cao lắm! 🎡🐒',
+    'Tới giờ xoay vòng nhân phẩm rồi, bấm Quay đi! ✨',
+    'Tui đứng đây làm MC quay số cho bạn nha! 🎤🐒',
+    'Đặt niềm tin vào tay tui đi, đảm bảo món ngon! 😎🧋'
+  ];
+  var CAU_DANG_QUAY = [
+    'Quay mạnh tay luôn!! Cầu trời ra món ngon! 🙏🎡',
+    'Xì tốp… xì tốp… món gì đây ta?! 👀✨',
+    'Đừng ra món đắt quá kẻo chủ xị khóc nha! 😂🧋',
+    'Hồi hộp quá trời ơi, tim đập thình thịch! 💓🐒'
+  ];
+  var CAU_TRUNG_QUAY = [
+    'Úi giời ơi! "{ten}" — chốt đơn lẹ đi!! 🎉🧋',
+    'Nhân phẩm đỉnh nóc! "{ten}" chuẩn bài luôn! 🔥🐒',
+    'Tay tui quay chỉ có chuẩn: "{ten}" nha! 😎✨',
+    'Trời độ rồi! Làm liền 1 ly "{ten}" cho mát! 🥳'
+  ];
   var giam_cd = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wrap = document.createElement('div');
   wrap.className = 'khi-khung';
@@ -2052,6 +2079,7 @@ new Promise(function (ok) {
   var x = 24, y = 0, vy = 0, vx_nhay = 0, huong = 1, toc = 54, nghi = 0, chay_nhanh = 0, don_chuoi = 0, lon_vong = 0, combo_nhay = 0, max_y = 0, te = 0, ngu_no = 0, so_chuoi = 0, tong_chuoi = 0, da_nay = false, bi_ban = false, da_click = false, tm_noi = null, tm_goi_y = null, pha = 0, cu = performance.now(), an = false;
   var san = null, ds_bac = [], luc_quet_bac = 0, ban_bac = true, xuyen_san = 0, bo_qua_el = null, hen_nhay = 2.2, ne_cd = 0, bui = [], na_rect = null;
   var tron = null, hen_tron = 11 + Math.random() * 6;
+  var quay_st = '', quay_t = 0, quay_x = 0, quay_y = 0, quay_vy = 0;
   var mode3d = null;
   var na_keo = false, na_ox = 0, na_oy = 0, na_px = 0, na_py = 0, dan = [], no_pop = [], gio_ban = 0, da_ban = false;
   var khi_sid = nho('khi_sid') || '';
@@ -2122,9 +2150,18 @@ new Promise(function (ok) {
 
   function can_bong() {
     if (bong.hidden) return;
-    var bw = bong.offsetWidth || 160, cx = x + 48, trai = cx - bw / 2, lech = 0;
-    if (trai < 8) lech = 8 - trai;
-    else if (trai + bw > window.innerWidth - 8) lech = (window.innerWidth - 8) - (trai + bw);
+    var bw = bong.offsetWidth || 160, lech = 0;
+    if (quay_st) {
+      var pr = pet.getBoundingClientRect(), hr = $('hop') ? $('hop').getBoundingClientRect() : null;
+      var cxP = pr.left + pr.width / 2, traiP = cxP - bw / 2;
+      var minL = hr ? hr.left + 10 : 8, maxR = hr ? hr.right - 10 : window.innerWidth - 8;
+      if (traiP < minL) lech = minL - traiP;
+      else if (traiP + bw > maxR) lech = maxR - (traiP + bw);
+    } else {
+      var cx = x + 48, trai = cx - bw / 2;
+      if (trai < 8) lech = 8 - trai;
+      else if (trai + bw > window.innerWidth - 8) lech = (window.innerWidth - 8) - (trai + bw);
+    }
     bong.style.setProperty('--lech', lech.toFixed(1) + 'px');
   }
   function noi(msg, ms, nhe) {
@@ -2149,10 +2186,51 @@ new Promise(function (ok) {
   nutAn.addEventListener('click', function (e) { e.stopPropagation(); an = true; wrap.hidden = true; naWrap.hidden = true; naCv.hidden = true; if (tm_goi_y) clearTimeout(tm_goi_y); });
   window.addEventListener('dn-nuoc-toi', function () {
     if (an) return;
+    if (quay_st) { noi('Nước tới rồi bà con ơi!! Dô dô!! 🛵🧋🎉', 4500); quay_vy = 260; lon_vong += Math.PI * 2; return; }
     if (tron) { tron = null; wrap.classList.remove('o-tren'); x = Math.max(20, Math.min(window.innerWidth - 120, x)); y = Math.max(0, Math.min(window.innerHeight - 140, y)); }
     ngu_no = 0; te = 0; nghi = 0; bi_ban = true; san = null; vx_nhay = 0;
     vy = Math.max(vy, 360); lon_vong += Math.PI * 4; chay_nhanh = 2.6;
     noi('Nước tới rồi bà con ơi!! Dô dô!! 🛵🧋🎉', 4500);
+  });
+  window.addEventListener('dn-vao-quay', function () {
+    if (an) return;
+    var slot = $('vong-khi-slot'); if (!slot) return;
+    tron = null; wrap.classList.remove('o-tren');
+    san = null; vx_nhay = 0; vy = 0; ngu_no = 0; te = 0; nghi = 0; chay_nhanh = 0; don_chuoi = 0;
+    wrap.classList.add('o-vong');
+    slot.appendChild(wrap);
+    quay_st = 'vao'; quay_t = 0; quay_x = -68; quay_y = 0; quay_vy = 250;
+    lon_vong = Math.PI * 2;
+    noi(CAU_VAO_QUAY[Math.floor(Math.random() * CAU_VAO_QUAY.length)], 4600);
+  });
+  window.addEventListener('dn-dang-quay', function () {
+    if (an || !quay_st) return;
+    quay_st = 'quay'; quay_t = 0; quay_x = 0; quay_y = 0; quay_vy = 160;
+    noi(CAU_DANG_QUAY[Math.floor(Math.random() * CAU_DANG_QUAY.length)], 4200);
+  });
+  window.addEventListener('dn-trung-quay', function (e) {
+    if (an || !quay_st) return;
+    var ten = (e && e.detail && e.detail.ten) || 'món này';
+    quay_st = 'mung'; quay_t = 0; quay_x = 0; quay_vy = 290; lon_vong = Math.PI * 2;
+    var mau = CAU_TRUNG_QUAY[Math.floor(Math.random() * CAU_TRUNG_QUAY.length)];
+    noi(mau.replace('{ten}', ten), 5200);
+  });
+  window.addEventListener('dn-ra-quay', function () {
+    if (!quay_st && wrap.parentNode === document.body) return;
+    quay_st = ''; quay_t = 0; quay_x = 0; quay_y = 0; quay_vy = 0;
+    wrap.classList.remove('o-vong');
+    if (wrap.parentNode !== document.body) document.body.appendChild(wrap);
+    if (!an) {
+      var W = window.innerWidth, H = window.innerHeight;
+      x = Math.max(24, Math.min(Math.max(60, W - 260), W * 0.42));
+      y = Math.min(Math.max(120, H - 180), 220);
+      vy = 110; vx_nhay = (Math.random() < 0.5 ? -1 : 1) * 95;
+      huong = vx_nhay >= 0 ? 1 : -1;
+      lon_vong = Math.PI * 2;
+      san = null; bo_qua_el = null; xuyen_san = 0; max_y = y; combo_nhay = 0; da_nay = false; bi_ban = false;
+      hen_nhay = 2.6; hen_tron = 18 + Math.random() * 14;
+      bong.hidden = true;
+    }
   });
 
   function bat_dau_tron(canh_ra) {
@@ -2350,6 +2428,12 @@ new Promise(function (ok) {
     if (an) return;
     da_click = true;
     if (tm_goi_y) clearTimeout(tm_goi_y);
+    if (quay_st) {
+      quay_vy = Math.max(quay_vy, 230);
+      lon_vong += Math.PI * 2;
+      if (quay_st === 'cho') noi('Bấm nút "Quay ngay!" đi, tui quay liền cho! 🎡🐒', 4500);
+      return;
+    }
     if (ngu_no > 0) {
       noi(CAU_NGU_MO[Math.floor(Math.random() * CAU_NGU_MO.length)], 2300);
       return;
@@ -2506,8 +2590,9 @@ new Promise(function (ok) {
 
     var blinkT = 2.5;
     mode3d = {
-      render: function (dt, dang_nghi, dang_nhay, chay_le, lo_goc, snap_z) {
-        var muc_y = (dang_nghi || lo_goc || te > 0 || ngu_no > 0) ? 0 : (huong > 0 ? 1.15 : -1.15);
+      render: function (dt, dang_nghi, dang_nhay, chay_le, lo_goc, snap_z, q_mode) {
+        var nowMs = performance.now();
+        var muc_y = q_mode === 'quay_day' ? 1.15 : (q_mode ? 0.42 : ((dang_nghi || lo_goc || te > 0 || ngu_no > 0) ? 0 : (huong > 0 ? 1.15 : -1.15)));
         root.rotation.y += (muc_y - root.rotation.y) * Math.min(1, dt * 10);
         if (lon_vong > 0) {
           var step = Math.min(lon_vong, dt * 15);
@@ -2517,18 +2602,29 @@ new Promise(function (ok) {
         } else {
           root.rotation.x += (0 - root.rotation.x) * Math.min(1, dt * 12);
         }
-        var muc_z = lo_goc === 'trai' ? -0.65 : (lo_goc === 'phai' ? 0.65 : (lo_goc === 'tren' ? Math.PI : (lo_goc === 'duoi' ? 0 : (te > 0 ? (Math.sin(te * 22) * 0.45 + 0.55) : (ngu_no > 0 ? 1.42 : 0)))));
+        var muc_z = q_mode ? 0 : (lo_goc === 'trai' ? -0.65 : (lo_goc === 'phai' ? 0.65 : (lo_goc === 'tren' ? Math.PI : (lo_goc === 'duoi' ? 0 : (te > 0 ? (Math.sin(te * 22) * 0.45 + 0.55) : (ngu_no > 0 ? 1.42 : 0))))));
         if (snap_z) root.rotation.z = muc_z;
         else root.rotation.z += (muc_z - root.rotation.z) * Math.min(1, dt * 14);
-        var sw = ((dang_nghi || lo_goc || te > 0 || ngu_no > 0) && !dang_nhay) ? 0 : Math.sin(pha) * (chay_le ? 0.9 : 0.65);
-        armL.rotation.x = sw; armR.rotation.x = -sw;
-        legL.rotation.x = -sw; legR.rotation.x = sw;
-        var vay = lo_goc ? Math.sin(performance.now() * 0.012) * 0.45 : 0;
-        armL.rotation.z = (dang_nhay || te > 0) ? -1.4 : (lo_goc === 'phai' ? (-1.75 + vay) : -0.18);
-        armR.rotation.z = (dang_nhay || te > 0) ? 1.4 : (lo_goc && lo_goc !== 'phai' ? (1.75 + vay) : 0.18);
+        var sw = ((dang_nghi || lo_goc || q_mode || te > 0 || ngu_no > 0) && !dang_nhay) ? 0 : Math.sin(pha) * (chay_le ? 0.9 : 0.65);
+        if (q_mode === 'quay_day') {
+          armL.rotation.x = -0.35; armR.rotation.x = -2.2 + Math.sin(nowMs * 0.028) * 1.15;
+          legL.rotation.x = 0.2; legR.rotation.x = -0.2;
+          armL.rotation.z = -0.35; armR.rotation.z = 0.9;
+        } else if (q_mode === 'quay_xem' || q_mode === 'mung') {
+          var co_vu = Math.sin(nowMs * 0.018) * 0.5;
+          armL.rotation.x = 0; armR.rotation.x = 0;
+          legL.rotation.x = -co_vu * 0.35; legR.rotation.x = co_vu * 0.35;
+          armL.rotation.z = -1.65 + co_vu; armR.rotation.z = 1.65 - co_vu;
+        } else {
+          armL.rotation.x = sw; armR.rotation.x = -sw;
+          legL.rotation.x = -sw; legR.rotation.x = sw;
+          var vay = (lo_goc || q_mode === 'cho') ? Math.sin(nowMs * (lo_goc ? 0.012 : 0.007)) * (lo_goc ? 0.45 : 0.28) : 0;
+          armL.rotation.z = (dang_nhay || te > 0) ? -1.4 : (lo_goc === 'phai' ? (-1.75 + vay) : -0.18);
+          armR.rotation.z = (dang_nhay || te > 0) ? 1.4 : ((lo_goc && lo_goc !== 'phai') ? (1.75 + vay) : (q_mode === 'cho' ? (1.15 + vay) : 0.18));
+        }
         tail.rotation.y = ngu_no > 0 ? 0 : Math.sin(pha * 0.7) * 0.35;
-        headG.rotation.z = te > 0 ? Math.sin(te * 28) * 0.22 : ((dang_nghi || lo_goc) && ngu_no <= 0 ? Math.sin(performance.now() * (lo_goc ? 0.006 : 0.002)) * (lo_goc ? 0.16 : 0.1) : 0);
-        var tho = ngu_no > 0 ? (1 + Math.sin(performance.now() * 0.004) * 0.08) : 1;
+        headG.rotation.z = te > 0 ? Math.sin(te * 28) * 0.22 : ((dang_nghi || lo_goc || q_mode) && ngu_no <= 0 ? Math.sin(nowMs * (lo_goc || q_mode === 'quay_xem' ? 0.008 : 0.002)) * (lo_goc || q_mode === 'quay_xem' ? 0.16 : 0.1) : 0);
+        var tho = ngu_no > 0 ? (1 + Math.sin(nowMs * 0.004) * 0.08) : 1;
         belly.scale.set(0.82 * tho, 0.96, 0.55 * tho);
         blinkT -= dt;
         var ey = ngu_no > 0 ? 0.08 : (te > 0 ? 0.25 : ((blinkT < 0.12 && blinkT > 0) ? 0.12 : 1));
@@ -2556,7 +2652,31 @@ new Promise(function (ok) {
       if (xuyen_san > 0) xuyen_san = Math.max(0, xuyen_san - dt);
       if (ne_cd > 0) ne_cd = Math.max(0, ne_cd - dt);
 
-      if (tron) {
+      if (quay_st) {
+        quay_t += dt;
+        pha += dt * (quay_st === 'quay' || quay_st === 'mung' ? 16 : 8);
+        if (quay_st === 'vao') {
+          quay_x += (0 - quay_x) * Math.min(1, dt * 8);
+          quay_y += quay_vy * dt; quay_vy -= 920 * dt;
+          if (quay_y <= 0) { quay_y = 0; quay_vy = 0; quay_x = 0; quay_st = 'cho'; quay_t = 0; }
+        } else if (quay_y > 0 || quay_vy !== 0) {
+          quay_y += quay_vy * dt; quay_vy -= 920 * dt;
+          if (quay_y <= 0) { quay_y = 0; quay_vy = 0; }
+        }
+        var nhunQ = 0, qMode = 'cho';
+        if (quay_st === 'quay') {
+          if (quay_t < 0.75) { qMode = 'quay_day'; }
+          else { qMode = 'quay_xem'; nhunQ = Math.abs(Math.sin(quay_t * 9)) * 7; }
+        } else if (quay_st === 'mung') {
+          qMode = 'mung';
+          if (quay_y === 0) nhunQ = Math.abs(Math.sin(quay_t * 10)) * 5;
+          if (quay_t > 2.2 && quay_y === 0) { quay_st = 'cho'; quay_t = 0; }
+        }
+        wrap.style.transform = 'translate3d(' + quay_x.toFixed(1) + 'px,' + (-quay_y - nhunQ).toFixed(1) + 'px,0)';
+        can_bong();
+        if (mode3d) mode3d.render(dt, true, quay_y > 0, false, '', false, qMode);
+        else than.style.transform = 'scaleX(-1)';
+      } else if (tron) {
         if (tron.pha === 'ra') {
           x += huong * (toc * 2.5) * dt;
           pha += dt * 17;
@@ -2811,7 +2931,7 @@ new Promise(function (ok) {
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 920 * dt;
       b.rot = (b.rot || 0) + 9 * dt;
       // Chu khi phat hien chuoi bay toi -> nhay parkour len element khac de ne (tang do kho!)
-      if (!tron && !b.trung && !b.ne && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.hypot(b.x - kx, b.y - ky) < 225 && ((kx - b.x) * b.vx + (ky - b.y) * b.vy) > 0) {
+      if (!quay_st && !tron && !b.trung && !b.ne && te <= 0 && ngu_no <= 0 && (y === 0 || san !== null) && vy === 0 && Math.hypot(b.x - kx, b.y - ky) < 225 && ((kx - b.x) * b.vx + (ky - b.y) * b.vy) > 0) {
         b.ne = true;
         var ty_le_ne = Math.min(0.68, 0.36 + tong_chuoi * 0.03);
         if (ne_cd <= 0 && Math.random() < ty_le_ne && nhay_len_bac(true, b.x)) {
@@ -2821,7 +2941,7 @@ new Promise(function (ok) {
           if (Math.random() < 0.35) noi(CAU_LEO[Math.floor(Math.random() * CAU_LEO.length)], 4500, true);
         }
       }
-      if (!tron && !b.trung && !b.duoi && te <= 0 && ngu_no <= 0 && Math.abs(b.x - kx) < 120 && Math.abs(b.y - ky) < 145) {
+      if (!quay_st && !tron && !b.trung && !b.duoi && te <= 0 && ngu_no <= 0 && Math.abs(b.x - kx) < 120 && Math.abs(b.y - ky) < 145) {
         b.duoi = true;
         if (Math.random() < 0.4) {
           nghi = 0;
@@ -2834,7 +2954,7 @@ new Promise(function (ok) {
         }
       }
       var tam_bat = don_chuoi > 0 ? 48 : 40;
-      if (!(tron && tron.pha === 'an') && !b.trung && kc_doan(ox, oy, b.x, b.y, kx, ky) < tam_bat) {
+      if (!quay_st && !(tron && tron.pha === 'an') && !b.trung && kc_doan(ox, oy, b.x, b.y, kx, ky) < tam_bat) {
         b.trung = true;
         var dang_lo = tron && tron.pha === 'lo';
         if (tron) {
