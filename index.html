@@ -107,7 +107,8 @@ input[type=text],input[type=search],input[type=time],select,textarea{width:100%;
 .ai.cho span{background:#fff;box-shadow:inset 0 0 0 1px #a9bcb3}
 .hai{display:grid;gap:16px;align-items:start}
 @media(min-width:860px){.hai{grid-template-columns:1.4fr 1fr}}
-dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px));max-height:88vh;color:inherit}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px));max-height:92vh;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none;color:inherit}
+dialog::-webkit-scrollbar{display:none}
 dialog::backdrop{background:rgba(10,30,25,.55)}
 @media(max-width:560px){dialog{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:18px 18px 0 0}}
 .hop{padding:20px}
@@ -174,10 +175,11 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .hop-vui .chu-vui.an{opacity:0;transform:translateY(4px)}
 .hop-vui .nut-vui{flex:none;padding:7px 11px;border-radius:10px;background:#fff;border:1px solid rgba(15,79,67,.2);font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .hop-vui .nut-vui:hover{background:var(--la-nhat)}
-.vong-san{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:14px auto 10px;min-height:300px}
+.vong-san{position:relative;width:100%;display:flex;align-items:center;justify-content:center;margin:10px auto 6px;min-height:272px}
+.vong-san .vong-wrap,.vong-san .vong-canvas{width:270px;height:270px}
 .vong-san .vong-wrap{margin:0;flex:none}
-.vong-khi-slot{position:relative;width:96px;height:110px;flex:none;display:flex;align-items:flex-end;justify-content:center;z-index:5;margin-right:-10px;margin-bottom:4px}
-@media(max-width:480px){.vong-san .vong-wrap,.vong-san .vong-canvas{width:240px;height:240px}.vong-san{min-height:240px}.vong-khi-slot{width:84px;margin-right:-18px}}
+.vong-khi-slot{position:absolute;left:4px;bottom:-2px;width:96px;height:96px;display:flex;align-items:flex-end;justify-content:center;z-index:5;pointer-events:none}
+@media(max-width:480px){.vong-san .vong-wrap,.vong-san .vong-canvas{width:232px;height:232px}.vong-san{min-height:236px}.vong-khi-slot{left:-4px;bottom:-4px;width:82px;height:82px}.khi-khung.o-vong .khi-canvas{width:82px;height:82px}}
 .vong-wrap{position:relative;width:300px;height:300px;margin:14px auto 10px;display:flex;align-items:center;justify-content:center}
 .vong-kim{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid #dc2626;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
 .vong-canvas{width:300px;height:300px;border-radius:50%;box-shadow:0 8px 24px rgba(15,79,67,.25),0 0 0 5px #fff,0 0 0 8px var(--la);transition:transform 4.2s cubic-bezier(.12,.85,.18,1)}
@@ -1181,6 +1183,7 @@ function chay_quay_mon() {
     nutQ.disabled = false; nutQ.textContent = '🎡 Quay lại';
     nutC.hidden = false;
     window.dispatchEvent(new CustomEvent('dn-trung-quay', { detail: { ten: m.ten } }));
+    if ($('hop')) $('hop').scrollTo({ top: $('hop').scrollHeight, behavior: 'smooth' });
   }, 4300);
 }
 
@@ -2199,7 +2202,7 @@ new Promise(function (ok) {
     san = null; vx_nhay = 0; vy = 0; ngu_no = 0; te = 0; nghi = 0; chay_nhanh = 0; don_chuoi = 0;
     wrap.classList.add('o-vong');
     slot.appendChild(wrap);
-    quay_st = 'vao'; quay_t = 0; quay_x = -68; quay_y = 0; quay_vy = 250;
+    quay_st = 'vao'; quay_t = 0; quay_x = -24; quay_y = 0; quay_vy = 250;
     lon_vong = Math.PI * 2;
     noi(CAU_VAO_QUAY[Math.floor(Math.random() * CAU_VAO_QUAY.length)], 4600);
   });
