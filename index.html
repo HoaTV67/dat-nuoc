@@ -232,8 +232,8 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .khi-ao{opacity:.78;z-index:59;pointer-events:none}
 .khi-ao .khi-canvas{filter:drop-shadow(0 0 8px rgba(139,92,246,.52)) drop-shadow(0 4px 6px rgba(0,0,0,.18))}
 .na-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:62}
-.na-khung{position:fixed;right:76px;bottom:96px;z-index:61;display:flex;flex-direction:column;align-items:center;user-select:none}
-@media(max-width:640px){.na-khung{right:34px;bottom:74px}}
+.na-khung{position:fixed;right:22px;bottom:76px;z-index:61;display:flex;flex-direction:column;align-items:center;user-select:none}
+@media(max-width:640px){.na-khung{right:12px;bottom:58px}}
 .na-nut{position:relative;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.95);border:2.5px solid var(--vien);box-shadow:0 4px 14px rgba(0,0,0,.14);display:grid;place-items:center;cursor:grab;touch-action:none;padding:0;transition:transform .12s}
 .na-nut.moi{background:linear-gradient(135deg,#fef08a 0%,#fbbf24 100%);border-color:#f59e0b;animation:na-moi 1.8s ease-in-out infinite}
 @keyframes na-moi{0%,100%{transform:scale(1);box-shadow:0 4px 14px rgba(245,158,11,.35),0 0 0 0 rgba(245,158,11,.45)}50%{transform:scale(1.07);box-shadow:0 6px 20px rgba(245,158,11,.55),0 0 0 10px rgba(245,158,11,0)}}
@@ -2604,7 +2604,7 @@ new Promise(function (ok) {
   }
 
   function max_keo() {
-    return window.innerWidth <= 640 ? 66 : 78;
+    return window.innerWidth <= 640 ? 76 : 96;
   }
   function luc_na() {
     // Tu dong can luc theo chieu rong man hinh de keo max trong vong tron (khong cham taskbar) van ban toi tan mep ben kia
