@@ -251,6 +251,10 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .na-hd-box .hd-dong{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:1.5px 0}
 .na-hd-box .hd-dong b{color:#b45309;font-weight:800;white-space:nowrap}
 .na-hd-box .hd-cuoi{font-size:10.5px;font-weight:700;color:var(--la);border-top:1px dashed var(--vien);padding-top:6px;margin-top:6px;text-align:center}
+.na-trick{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:210px;background:rgba(15,23,42,.92);color:#fff;border-radius:10px;padding:5px 6px;margin-bottom:6px;box-shadow:0 6px 18px rgba(0,0,0,.22);font-size:10.5px;pointer-events:auto}
+.na-trick[hidden]{display:none}
+.na-trick button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:6px;padding:2px 6px;font-size:10.5px;font-weight:700;cursor:pointer;line-height:1.35}
+.na-trick button:hover{background:#f59e0b;color:#111;border-color:#f59e0b}
 .na-bxh{width:176px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid var(--vien);border-radius:12px;padding:6px 8px;margin-bottom:5px;box-shadow:0 4px 14px rgba(0,0,0,.1);font-size:11.5px;pointer-events:auto}
 .na-bxh-td{font-weight:800;color:var(--la);display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px}
 .na-bxh-dong{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;border-radius:6px;line-height:1.35}
@@ -2083,6 +2087,15 @@ new Promise(function (ok) {
   var naWrap = document.createElement('div');
   naWrap.className = 'na-khung';
   naWrap.innerHTML = '<div class="na-bxh" id="na-bxh" hidden></div>' +
+    '<div class="na-trick" id="na-trick" hidden>' +
+      '<button type="button" data-tk="0">0🍌</button>' +
+      '<button type="button" data-tk="3">⚡3</button>' +
+      '<button type="button" data-tk="6">🔥6</button>' +
+      '<button type="button" data-tk="9">🌀9</button>' +
+      '<button type="button" data-tk="clone">🌀Phân thân</button>' +
+      '<button type="button" data-tk="hide">🙈Trốn</button>' +
+      '<button type="button" data-tk="x" title="Đóng">×</button>' +
+    '</div>' +
     '<div class="na-dem-hang" id="na-dem-hang">' +
       '<span class="na-dem" id="na-dem">⭐ 0đ • 🍌 0</span>' +
       '<button type="button" class="na-hd-nut" id="na-hd-nut" aria-label="Hướng dẫn chơi và cách tính điểm" title="Hướng dẫn chơi & cách tính điểm">?</button>' +
@@ -2103,10 +2116,49 @@ new Promise(function (ok) {
     '<path d="M10 9C14 13 22 13 26 9" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/></svg>' +
     '<span style="position:absolute;font-size:15px;top:11px;left:50%;transform:translateX(-50%);pointer-events:none">🍌</span></button>';
   document.body.appendChild(naWrap);
-  var naNut = $('na-nut'), naGoi = $('na-goi'), naDem = $('na-dem'), naDemHang = $('na-dem-hang'), naHdNut = $('na-hd-nut'), naBxh = $('na-bxh'), naCtx = naCv.getContext('2d');
+  var naNut = $('na-nut'), naGoi = $('na-goi'), naDem = $('na-dem'), naDemHang = $('na-dem-hang'), naHdNut = $('na-hd-nut'), naTrick = $('na-trick'), naBxh = $('na-bxh'), naCtx = naCv.getContext('2d');
+  var dang_test = /(?:^|[?&])test=1(?:&|$)/.test(location.search);
+  if (naTrick && dang_test) naTrick.hidden = false;
   if (naHdNut && naDemHang) {
     naHdNut.addEventListener('click', function (e) { e.stopPropagation(); naDemHang.classList.toggle('mo'); });
     document.addEventListener('click', function (e) { if (!naDemHang.contains(e.target)) naDemHang.classList.remove('mo'); });
+  }
+  window.addEventListener('keydown', function (e) {
+    if (e.ctrlKey && e.shiftKey && (e.key === 'K' || e.key === 'k')) {
+      e.preventDefault();
+      if (!naTrick) return;
+      naTrick.hidden = !naTrick.hidden;
+      if (!naTrick.hidden) { dang_test = true; noi('🧪 Đã bật Trick Mode! (Không lưu điểm lên BXH)', 3500); }
+    }
+  });
+  if (naTrick) {
+    naTrick.addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-tk]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-tk');
+      dang_test = true;
+      if (act === 'x') { naTrick.hidden = true; return; }
+      if (act === 'clone') {
+        if (tong_chuoi < 9) tong_chuoi = 9;
+        ngu_no = 0; an_chuoi = null; tron = null; wrap.classList.remove('o-tren');
+        xoa_phan_than(false);
+        tao_phan_than();
+        cap_nhat_dem();
+        return;
+      }
+      if (act === 'hide') {
+        ngu_no = 0; an_chuoi = null;
+        bat_dau_tron();
+        return;
+      }
+      var moc = parseInt(act, 10) || 0;
+      tong_chuoi = moc; so_chuoi = 0; ngu_no = 0; an_chuoi = null; te = 0;
+      if (moc < 9) xoa_phan_than(true);
+      else { xoa_phan_than(false); hen_phan_than = 0.2; }
+      cap_nhat_dem();
+      var infoM = BAC_TOC[cap_toc()];
+      noi(infoM.cau || '🧪 Reset về mốc 0 chuối (tốc độ thường)!', 3500);
+    });
   }
   var pet = $('khi-pet'), cv = $('khi-canvas'), than = $('khi-than'), bong = $('khi-bong'), chu = $('khi-chu'), nutAn = $('khi-an');
   var x = 24, y = 0, vy = 0, vx_nhay = 0, huong = 1, toc = 54, nghi = 0, chay_nhanh = 0, don_chuoi = 0, lon_vong = 0, combo_nhay = 0, max_y = 0, te = 0, ngu_no = 0, so_chuoi = 0, tong_chuoi = 0, tong_diem = 0, combo_ban = 0, da_nay = false, bi_ban = false, da_click = false, tm_noi = null, tm_goi_y = null, pha = 0, cu = performance.now(), an = false;
@@ -2253,7 +2305,7 @@ new Promise(function (ok) {
   function dong_bo_khi(ep) {
     if (an || (document.hidden && !ep) || dang_sync_khi) return;
     dang_sync_khi = true;
-    var p = (da_ban || tong_diem > 0 || tong_chuoi > 0) ? { id: id_khi(), ten: (s && s.toi) || 'Khách', diem: tong_diem } : {};
+    var p = (!dang_test && (da_ban || tong_diem > 0 || tong_chuoi > 0)) ? { id: id_khi(), ten: (s && s.toi) || 'Khách', diem: tong_diem } : {};
     goi('apiKhiSong', p).then(function (res) {
       dang_sync_khi = false;
       ve_bxh_khi(res);
