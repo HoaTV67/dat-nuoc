@@ -245,13 +245,12 @@ button.dang-chay::before{content:"";display:inline-block;width:13px;height:13px;
 .na-dem{font-size:11px;font-weight:700;color:#b45309;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:2px 8px;pointer-events:none;white-space:nowrap}
 .na-hd-nut{width:20px;height:20px;border-radius:50%;background:#fff;color:var(--la);border:1.5px solid var(--vien);font-size:11px;font-weight:800;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.08);transition:background .15s,color .15s}
 .na-hd-nut:hover,.na-dem-hang.mo .na-hd-nut{background:var(--la);color:#fff;border-color:var(--la)}
-.na-hd-box{position:absolute;right:0;bottom:calc(100% + 8px);width:262px;max-width:calc(100vw - 24px);background:rgba(255,255,255,.98);backdrop-filter:blur(8px);border:1.5px solid var(--vien);border-radius:14px;padding:10px 12px;box-shadow:0 10px 28px rgba(15,23,42,.18);font-size:11.5px;line-height:1.48;color:var(--muc);text-align:left;z-index:70;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.na-hd-box{position:absolute;right:0;bottom:calc(100% + 8px);width:228px;max-width:calc(100vw - 24px);background:rgba(255,255,255,.98);backdrop-filter:blur(8px);border:1.5px solid var(--vien);border-radius:14px;padding:9px 11px;box-shadow:0 10px 28px rgba(15,23,42,.18);font-size:11.5px;line-height:1.45;color:var(--muc);text-align:left;z-index:70;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
 .na-dem-hang:hover .na-hd-box,.na-dem-hang.mo .na-hd-box{opacity:1;visibility:visible;transform:translateY(0);pointer-events:auto}
-.na-hd-box b{color:var(--la)}
-.na-hd-box .hd-td{font-size:12px;font-weight:800;color:var(--la);margin-bottom:5px;display:flex;align-items:center;gap:5px}
-.na-hd-box ul{margin:4px 0 6px;padding-left:15px}
-.na-hd-box li{margin:2px 0}
-.na-hd-box .hd-cuoi{font-size:10.5px;color:var(--phu);border-top:1px dashed var(--vien);padding-top:5px;margin-top:5px}
+.na-hd-box .hd-td{font-size:12px;font-weight:800;color:var(--la);margin-bottom:6px}
+.na-hd-box .hd-dong{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:1.5px 0}
+.na-hd-box .hd-dong b{color:#b45309;font-weight:800;white-space:nowrap}
+.na-hd-box .hd-cuoi{font-size:10.5px;font-weight:700;color:var(--la);border-top:1px dashed var(--vien);padding-top:6px;margin-top:6px;text-align:center}
 .na-bxh{width:176px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1.5px solid var(--vien);border-radius:12px;padding:6px 8px;margin-bottom:5px;box-shadow:0 4px 14px rgba(0,0,0,.1);font-size:11.5px;pointer-events:auto}
 .na-bxh-td{font-weight:800;color:var(--la);display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px}
 .na-bxh-dong{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;border-radius:6px;line-height:1.35}
@@ -2088,15 +2087,13 @@ new Promise(function (ok) {
       '<span class="na-dem" id="na-dem">⭐ 0đ • 🍌 0</span>' +
       '<button type="button" class="na-hd-nut" id="na-hd-nut" aria-label="Hướng dẫn chơi và cách tính điểm" title="Hướng dẫn chơi & cách tính điểm">?</button>' +
       '<div class="na-hd-box" id="na-hd-box" role="tooltip">' +
-        '<div class="hd-td">🎯 Hướng dẫn &amp; Tính điểm</div>' +
-        '<div>Giữ &amp; kéo ná lùi trong vòng tròn rồi thả để bắn chuối cho chú khỉ.</div>' +
-        '<ul>' +
-          '<li><b>Bắt dính chuối:</b> +1 / +2 / +3 / +4đ theo bậc tốc độ</li>' +
-          '<li><b>Trúng đầu (💥 BỐP!):</b> +1đ</li>' +
-          '<li><b>Bonus:</b> +1 trên cao • +2 trốn tìm • +3 trúng bản thể phân thân • +1~3 combo liên tiếp</li>' +
-          '<li><b>Tăng độ khó:</b> 3🍌 (⚡x1.5) → 6🍌 (🔥x2.0) → 9🍌 (🌀MAX + Phân thân 3 con!)</li>' +
-        '</ul>' +
-        '<div class="hd-cuoi">💡 Mẹo: Khi khỉ phân thân ở mốc 9🍌, bóng giả hơi mờ ánh tím — bắn trúng bóng giả sẽ nổ khói 💨 (0đ)!</div>' +
+        '<div class="hd-td">🎯 Kéo ná bắn chuối</div>' +
+        '<div class="hd-dong"><span>🍌 Bắt dính</span><b>+1 → +4đ</b></div>' +
+        '<div class="hd-dong"><span>💥 Trúng đầu</span><b>+1đ</b></div>' +
+        '<div class="hd-dong"><span>⬆️ Trên cao / 🙈 Trốn tìm</span><b>+1 / +2đ</b></div>' +
+        '<div class="hd-dong"><span>🔥 Combo liên tiếp</span><b>+1 ~ +3đ</b></div>' +
+        '<div class="hd-dong"><span>🌀 Bản thể / 💨 Bóng mờ</span><b>+3đ / 0đ</b></div>' +
+        '<div class="hd-cuoi">3🍌 ⚡x1.5 • 6🍌 🔥x2 • 9🍌 🌀3 con</div>' +
       '</div>' +
     '</div>' +
     '<span class="na-goi moi" id="na-goi">👇 Kéo ná lùi để bắn! 🍌</span>' +
