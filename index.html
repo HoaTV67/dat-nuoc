@@ -3390,7 +3390,16 @@ new Promise(function (ok) {
         if (mode3d) {
           pt.cv.hidden = false; pt.than.hidden = true;
           pt.ctx.clearRect(0, 0, 192, 192);
-          pt.ctx.drawImage(cv, 0, 0);
+          pt.ctx.save();
+          pt.ctx.translate(96, 96);
+          if (tron && tron.pha === 'lo') {
+            var gocC = function (c) { return c === 'trai' ? 0.65 : (c === 'phai' ? -0.65 : (c === 'tren' ? Math.PI : 0)); };
+            pt.ctx.rotate(gocC(pt.canh_lo) - gocC(tron.canh));
+          } else if (pt.huong !== huong) {
+            pt.ctx.scale(-1, 1);
+          }
+          pt.ctx.drawImage(cv, -96, -96);
+          pt.ctx.restore();
         } else {
           pt.cv.hidden = true; pt.than.hidden = false;
           pt.than.style.transform = 'scaleX(' + (-pt.huong) + ')';
